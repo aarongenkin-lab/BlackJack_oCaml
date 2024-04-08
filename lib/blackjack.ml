@@ -17,8 +17,8 @@ module BJDeck : Deck.DeckSig = struct
   let mk_deck = card_constructor suits ranks
 
   let shuffle d = 
-    let rd = List.map (fun c -> (Random.bits (), c)) d in
-    let sd = List.sort compare rd in
+    let rd = List.map (fun c -> (Random.bits (), c)) d in (*FIXME Random is not initialized in this domain*)
+    let sd = List.sort compare rd in                      (*The cards are always shuffled in the same order*)
     List.map snd sd
 
   let draw = function
