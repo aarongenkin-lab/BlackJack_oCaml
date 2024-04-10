@@ -35,12 +35,15 @@ type card = BJDeck.card
 
 let empty : card list = []
 
+let init_rng = Random.self_init ()
+
 let rec init_deck num_decks =
   match num_decks with
   | 0 -> []
   | _ -> BJDeck.mk_deck @ init_deck (num_decks - 1)
 
 let start_game num_decks =
+  init_rng;
   let d = init_deck num_decks in BJDeck.shuffle d
 
 let shuffle r d = BJDeck.shuffle (r @ d)
