@@ -1,4 +1,22 @@
-module BJDeck : Deck.DeckSig = struct
+module type Deck = sig
+  type card
+  val mk_deck : card list
+  (** [mk_deck] makes a standard 52-card deck *)
+
+  val shuffle : card list -> card list
+  (** [shuffle d] shuffles [d] *)
+
+  val draw : card list -> card
+  (** [draw d] draws a card from [d] *)
+
+  val eval : int -> card list -> int
+  (** [eval v] evaluates the value the given hand *)
+
+  val to_string : card -> string
+  (** [to_string c] returns returns [c] as a string in the format "Rank of Suit"*)
+end
+
+module BJDeck : Deck = struct
 
   type card = string * string (*Rank, Suit*)
 
@@ -26,6 +44,26 @@ module BJDeck : Deck.DeckSig = struct
   | _ -> failwith ("Decked out") (* In blackjack, the deck should be reshuffled before
                                     this becomes an issue. Players should never reach a game state
                                     where they might draw from an empty deck. *)
+  
+  let eval_card v = function
+  |("2", _) -> 2
+  |("3", _) -> 3
+  |("4", _) -> 4
+  |("5", _) -> 5
+  |("6", _) -> 6
+  |("7", _) -> 7
+  |("8", _) -> 8
+  |("9", _) -> 9
+  |("10", _)
+  |("J", _)
+  |("Q", _)
+  |("K", _) -> 10
+  |("A", _) -> if v > 10 then 1 else 11
+  | _ -> failwith ("Invalid card")
+
+  let rec eval v = function
+  | h::t -> eval (v + (eval_card v h)) t
+  | _ -> v
 
   let to_string c = (fst c) ^ " of " ^ (snd c)
 
@@ -46,10 +84,25 @@ let start_game num_decks =
   init_rng;
   let d = init_deck num_decks in BJDeck.shuffle d
 
-let shuffle r d = BJDeck.shuffle (r @ d)
+let shuffle deck discard = 
+  deck := BJDeck.shuffle (!deck @ !discard);
+  discard := empty
 
-let hit d = BJDeck.draw d
+let eval h = BJDeck.eval 0 h
+let bust h = if eval h > 21 then true else false
+let blackjack h = if eval h = 21 then true else false
 
+let showdown p d = 
+  let diff = (eval p) - (eval d) in
+  match diff with
+  | d when d > 0 -> 2 (*payout rates: win doubles bet, push returns bet, loss takes bet*)
+  | d when d = 0 -> 1
+  | _ -> 0
+
+let hit h d = 
+  h := !h @ [(BJDeck.draw !d)];
+  d := List.tl !d
+  
 let to_string c = BJDeck.to_string c
 
 (*TODO:
