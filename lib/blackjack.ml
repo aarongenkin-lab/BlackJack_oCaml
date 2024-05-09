@@ -3,14 +3,16 @@ module type Deck = sig
   val mk_deck : card list
   (** [mk_deck] makes a standard 52-card deck *)
 
+  val mk_card : string -> string -> card
+
   val shuffle : card list -> card list
   (** [shuffle d] shuffles [d] *)
 
   val draw : card list -> card
   (** [draw d] draws a card from [d] *)
 
-  val eval : int -> card list -> int
-  (** [eval v] evaluates the value the given hand *)
+  val eval : card list -> int
+  (** [eval] evaluates the value the given hand *)
 
   val to_string : card -> string
   (** [to_string c] returns returns [c] as a string in the format "Rank of Suit"*)
@@ -22,6 +24,8 @@ module BJDeck : Deck = struct
 
   let ranks = ["A"; "2"; "3"; "4"; "5"; "6"; "7"; "8"; "9"; "10"; "J"; "Q"; "K"]
   let suits = ["Spades"; "Hearts"; "Clubs"; "Diamonds"]
+
+  let mk_card v s : card = (v,s)
 
   let rec cc_helper s = function
     | h::t -> (h, s) :: cc_helper s t
@@ -45,7 +49,7 @@ module BJDeck : Deck = struct
                                     this becomes an issue. Players should never reach a game state
                                     where they might draw from an empty deck. *)
   
-  let eval_card v = function
+  let eval_card = function
   |("2", _) -> 2
   |("3", _) -> 3
   |("4", _) -> 4
@@ -58,12 +62,29 @@ module BJDeck : Deck = struct
   |("J", _)
   |("Q", _)
   |("K", _) -> 10
-  |("A", _) -> if v > 10 then 1 else 11
+  |("A", _) -> 11   (* A needs to update value after new cards are added*)
   | _ -> failwith ("Invalid card")
 
-  let rec eval v = function
-  | h::t -> eval (v + (eval_card v h)) t
+  let rec ace_cnt n = function
+  | h::t when h = ("A", "Spades") -> ace_cnt (n+1) t
+  | h::t when h = ("A", "Hearts") -> ace_cnt (n+1) t
+  | h::t when h = ("A", "Clubs") -> ace_cnt (n+1) t
+  | h::t when h = ("A", "Diamonds") -> ace_cnt (n+1) t
+  | _::t -> ace_cnt n t
+  | _ -> n
+
+  let rec ace_red a = function
+  | v when v > 21 -> if a > 0 then ace_red (a-1) (v-10) else v
+  | v -> v
+
+  let rec eval_helper v = function
+  | h::t -> eval_helper (v + (eval_card h)) t
   | _ -> v
+
+  let eval h = 
+  let aces = ace_cnt 0 h in
+  let v = eval_helper 0 h in
+  ace_red aces v
 
   let to_string c = (fst c) ^ " of " ^ (snd c)
 
@@ -88,7 +109,7 @@ let shuffle deck discard =
   deck := BJDeck.shuffle (!deck @ !discard);
   discard := empty
 
-let eval h = BJDeck.eval 0 h
+let eval h = BJDeck.eval h
 let bust h = if eval h > 21 then true else false
 let blackjack h = if eval h = 21 then true else false
 
@@ -103,9 +124,11 @@ let hit h d =
   h := !h @ [(BJDeck.draw !d)];
   d := List.tl !d
   
+let mk_card v s = BJDeck.mk_card v s
+
 let to_string c = BJDeck.to_string c
 
 (*TODO:
-   Implement dealer
-   Player hand
-   Betting*)
+   Dealer
+   Betting
+   Card counting*)

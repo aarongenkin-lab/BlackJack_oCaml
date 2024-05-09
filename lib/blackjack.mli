@@ -3,6 +3,8 @@ type card
 val empty : card list
 (**[empty] creates an empty deck*)
 
+val mk_card : string -> string -> card
+
 val start_game : int -> card list
 (**[start_game] [num_decks] starts a blackjack game with [num_decks] number of decks*)
 
