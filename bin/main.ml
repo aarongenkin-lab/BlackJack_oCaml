@@ -94,8 +94,27 @@ let rec bjloop () =
       );
       chips := !chips + (!bet * mult)
     );
-
     reset ()
+  );
+  if s = "double down" then (
+    if !chips < !bet then print_endline "You don't have enough chips" else (
+      if List.length !hand > 2 then print_endline "You have already hit" else
+        (chips := !chips - !bet;
+        bet := !bet * 2;
+        Blackjack.hit hand deck;
+        dealerAI ();
+        if Blackjack.eval !dhand > 21 then (
+          print_endline "Dealer BUST";
+          chips := !chips + (!bet * 2)
+        ) else (
+          let mult = Blackjack.showdown !hand !dhand in
+          if mult = 2 then print_endline "Player win" else (
+            if mult = 1 then print_endline "Push" else print_endline "Dealer win"
+          );
+          chips := !chips + (!bet * mult)
+        );
+        reset ())
+    )
   );
     (*Game state checks*)
   if Blackjack.bust !hand then (

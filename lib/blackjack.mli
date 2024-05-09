@@ -24,7 +24,7 @@ val blackjack : card list -> bool
 (**[blackjack h] returns a bool of whether the current [h]and is a blackjack or not*)
 
 val showdown : card list -> card list -> int
-(**[showdonw p d] checks if the [p]layer's hand beats the [d]ealer's hand and returns the 
+(**[showdown p d] checks if the [p]layer's hand beats the [d]ealer's hand and returns the 
     payout rate*)
 
 val to_string : card -> string

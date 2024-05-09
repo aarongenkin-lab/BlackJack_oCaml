@@ -130,6 +130,4 @@ let mk_card v s = BJDeck.mk_card v s
 let to_string c = BJDeck.to_string c
 
 (*TODO:
-   Dealer
-   Betting
    Card counting*)
