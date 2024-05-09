@@ -114,6 +114,7 @@ let bust h = if eval h > 21 then true else false
 let blackjack h = if eval h = 21 then true else false
 
 let showdown p d = 
+  if eval d > 21 then 2 else
   let diff = (eval p) - (eval d) in
   match diff with
   | d when d > 0 -> 2 (*payout rates: win doubles bet, push returns bet, loss takes bet*)
