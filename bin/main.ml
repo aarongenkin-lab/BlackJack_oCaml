@@ -6,6 +6,10 @@ let discard = ref Blackjack.empty
 let hand = ref Blackjack.empty
 let dhand = ref Blackjack.empty
 
+let starting_chips = try int_of_string Sys.argv.(2) with _ -> 100
+let chips = ref starting_chips
+let bet = ref 0
+
 let print_hand () =
   if Blackjack.eval !hand = 0 then () else
   (print_endline "Your hand:";
@@ -37,14 +41,38 @@ let reset () =
   discard := !discard @ !dhand;
   dhand := Blackjack.empty
 
+let rec get_bet () =
+  print_string "Enter bet: ";
+  let inp = 
+    let i = read_line () in
+    try Some (int_of_string i) with _ -> None
+  in
+  if Option.is_none inp || Option.get inp < 1 then (
+    print_endline "Invalid input (Needs to be an integer greater than 0)";
+    get_bet ()
+  ) else
+  bet := Option.get inp;
+  if !bet > !chips then (
+    print_endline "You can't bet more than you have!";
+    get_bet ()
+  ) else chips := !chips - !bet
+
 let rec bjloop () = 
     (*First two cards*)
   if List.length !hand = 0 then
-    (Blackjack.hit hand deck;
+    (print_endline ("Your chips: " ^ string_of_int !chips);
+    if !chips = 0 then (
+      print_endline "You are BROKE";
+      bet := 0
+    ) else
+    get_bet ();
+    Blackjack.hit hand deck;
     Blackjack.hit hand deck;
     Blackjack.hit dhand deck;
-    Blackjack.hit dhand deck) (*For some reason, replacing this with a [reset ()] crashes the program*)
+    Blackjack.hit dhand deck) 
   else ();
+  if !chips = 0 && !bet = 0 then () else (*Broke check*)
+  (
   print_dhand_hole ();
   print_newline ();
   print_hand ();
@@ -57,12 +85,14 @@ let rec bjloop () =
   if s = "stand" then (
     dealerAI ();
     if Blackjack.eval !dhand > 21 then (
-      print_endline "Dealer BUST"
+      print_endline "Dealer BUST";
+      chips := !chips + (!bet * 2)
     ) else (
       let mult = Blackjack.showdown !hand !dhand in
       if mult = 2 then print_endline "Player win" else (
         if mult = 1 then print_endline "Push" else print_endline "Dealer win"
-      )
+      );
+      chips := !chips + (!bet * mult)
     );
 
     reset ()
@@ -79,6 +109,6 @@ let rec bjloop () =
   );
     (*Print statements*)
   print_newline ();
-  bjloop ()
+  bjloop ())
 
 let () = bjloop ()
