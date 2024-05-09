@@ -10,11 +10,11 @@ let starting_chips = try int_of_string Sys.argv.(2) with _ -> 100
 let chips = ref starting_chips
 let bet = ref 0
 
-let print_hand () =
-  if Blackjack.eval !hand = 0 then () else
+let print_hand lchand =
+  if Blackjack.eval !lchand = 0 then () else
   (print_endline "Your hand:";
-  List.iter print_endline (List.map Blackjack.to_string !hand);
-  print_endline ("Hand value: " ^ (string_of_int (Blackjack.eval !hand))))
+  List.iter print_endline (List.map Blackjack.to_string !lchand);
+  print_endline ("Hand value: " ^ (string_of_int (Blackjack.eval !lchand))))
 
 let print_dhand_hole () = 
   print_endline "Dealer's hand:";
@@ -35,9 +35,9 @@ let rec dealerAI () =
   ) else ()
 
   (**[reset] hands for a new round*)
-let reset () =
-  discard := !discard @ !hand;
-  hand := Blackjack.empty;
+let reset lchand =
+  discard := !discard @ !lchand;
+  lchand := Blackjack.empty;
   discard := !discard @ !dhand;
   dhand := Blackjack.empty
 
@@ -57,17 +57,17 @@ let rec get_bet () =
     get_bet ()
   ) else chips := !chips - !bet
 
-let rec bjloop () = 
+let rec bjloop lchand = 
     (*First two cards*)
-  if List.length !hand = 0 then
+  if List.length !lchand = 0 then
     (print_endline ("Your chips: " ^ string_of_int !chips);
     if !chips = 0 then (
       print_endline "You are BROKE";
       bet := 0
     ) else
     get_bet ();
-    Blackjack.hit hand deck;
-    Blackjack.hit hand deck;
+    Blackjack.hit lchand deck;
+    Blackjack.hit lchand deck;
     Blackjack.hit dhand deck;
     Blackjack.hit dhand deck) 
   else ();
@@ -75,12 +75,12 @@ let rec bjloop () =
   (
   print_dhand_hole ();
   print_newline ();
-  print_hand ();
+  print_hand lchand;
   print_newline ();
     (*Input checks*)
   let s = read_line () in
   if s = "hit" then (
-    Blackjack.hit hand deck;
+    Blackjack.hit lchand deck;
     ); (*TODO: after implementing betting, add checks for: double down, split, insurance*)
   if s = "stand" then (
     dealerAI ();
@@ -88,46 +88,47 @@ let rec bjloop () =
       print_endline "Dealer BUST";
       chips := !chips + (!bet * 2)
     ) else (
-      let mult = Blackjack.showdown !hand !dhand in
+      let mult = Blackjack.showdown !lchand !dhand in
       if mult = 2 then print_endline "Player win" else (
         if mult = 1 then print_endline "Push" else print_endline "Dealer win"
       );
       chips := !chips + (!bet * mult)
     );
-    reset ()
+    reset lchand
   );
   if s = "double down" then (
     if !chips < !bet then print_endline "You don't have enough chips" else (
-      if List.length !hand > 2 then print_endline "You have already hit" else
+      if List.length !lchand > 2 then print_endline "You have already hit" else
         (chips := !chips - !bet;
         bet := !bet * 2;
-        Blackjack.hit hand deck;
+        Blackjack.hit lchand deck;
+        print_hand lchand;
         dealerAI ();
         if Blackjack.eval !dhand > 21 then (
           print_endline "Dealer BUST";
           chips := !chips + (!bet * 2)
         ) else (
-          let mult = Blackjack.showdown !hand !dhand in
+          let mult = Blackjack.showdown !lchand !dhand in
           if mult = 2 then print_endline "Player win" else (
             if mult = 1 then print_endline "Push" else print_endline "Dealer win"
           );
           chips := !chips + (!bet * mult)
         );
-        reset ())
+        reset lchand)
     )
   );
     (*Game state checks*)
-  if Blackjack.bust !hand then (
-    print_hand ();
+  if Blackjack.bust !lchand then (
+    print_hand lchand;
     print_endline "BUSTED";
-    reset ()
+    reset lchand
   );
-  if List.length !deck < num_decks * 26 && List.length !hand = 0 then ( (*TODO: replace if statement later to have a user controlled %*)
+  if List.length !deck < num_decks * 26 && List.length !lchand = 0 then ( (*TODO: replace if statement later to have a user controlled %*)
     print_endline "Shuffling";
     Blackjack.shuffle deck discard
   );
     (*Print statements*)
   print_newline ();
-  bjloop ())
+  bjloop lchand)
 
-let () = bjloop ()
+let () = bjloop hand
