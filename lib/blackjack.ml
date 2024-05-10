@@ -14,6 +14,8 @@ module type Deck = sig
   val eval : card list -> int
   (** [eval] evaluates the value the given hand *)
 
+  val cmp : card -> card -> int
+
   val to_string : card -> string
   (** [to_string c] returns returns [c] as a string in the format "Rank of Suit"*)
 end
@@ -63,6 +65,7 @@ module BJDeck : Deck = struct
   |("Q", _)
   |("K", _) -> 10
   |("A", _) -> 11   (* A needs to update value after new cards are added*)
+  |("dd",_) -> 0
   | _ -> failwith ("Invalid card")
 
   let rec ace_cnt n = function
@@ -85,6 +88,29 @@ module BJDeck : Deck = struct
   let aces = ace_cnt 0 h in
   let v = eval_helper 0 h in
   ace_red aces v
+
+  let cmp_val= function
+  |("2", _) -> 1
+  |("3", _) -> 2
+  |("4", _) -> 3
+  |("5", _) -> 4
+  |("6", _) -> 5
+  |("7", _) -> 6
+  |("8", _) -> 7
+  |("9", _) -> 8
+  |("10", _) -> 9
+  |("J", _) -> 10
+  |("Q", _) -> 11
+  |("K", _) -> 12
+  |("A", _) -> 13
+  |("dd",_) -> 0
+  | _ -> failwith ("Invalid card")
+
+  let cmp c1 c2 = 
+    match c1 with
+    | c when cmp_val c < cmp_val c2 -> -1
+    | c when cmp_val c > cmp_val c2 -> 1
+    | _ -> 0
 
   let to_string c = (fst c) ^ " of " ^ (snd c)
 
@@ -128,6 +154,9 @@ let hit h d =
 let mk_card v s = BJDeck.mk_card v s
 
 let to_string c = BJDeck.to_string c
+
+let cmp c1 c2 = 
+  BJDeck.cmp c1 c2
 
 (*TODO:
    Card counting*)

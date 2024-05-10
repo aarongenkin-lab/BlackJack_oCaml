@@ -29,3 +29,6 @@ val showdown : card list -> card list -> int
 
 val to_string : card -> string
 (**[to_string c] returns [c] as a string in the format "Rank of suit"*)
+
+val cmp : card -> card -> int
+(**[cmp c1 c2] is the comparator function and compares the ranks of [c1] and [c2]*)

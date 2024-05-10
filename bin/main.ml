@@ -1,11 +1,35 @@
 open Final_proj
 
-let num_decks = try int_of_string Sys.argv.(1) with _ -> 6
-let deck = ref (Blackjack.start_game num_decks)
-let discard = ref Blackjack.empty
-let hand = ref Blackjack.empty
-let dhand = ref Blackjack.empty
 
+(*This is probably the worst OCaml code I have ever written
+   It works but modifying it will be hell
+   It was mostly caused by a lack of thought and foresight early on
+   which led to an over-reliance on imperative features and poor coding
+   practice
+   The lesson is don't be lazy, the poor choices you make now WILL compound
+   into mostrosities like the spaghetti below
+   Thankfully this code can be abstracted and no one will ever have to look
+   at it again*)
+let num_decks = try int_of_string Sys.argv.(1) with _ -> 6
+let deck = try if Sys.argv.(3) = "debug" then ref [
+  Blackjack.mk_card "A" "Spades";
+  Blackjack.mk_card "A" "Spades";
+  Blackjack.mk_card "A" "Spades";
+  Blackjack.mk_card "A" "Diamonds";
+  Blackjack.mk_card "A" "Clubs";
+  Blackjack.mk_card "J" "Spades";
+  Blackjack.mk_card "Q" "Spades";
+  Blackjack.mk_card "K" "Spades";
+  Blackjack.mk_card "10" "Spades";
+  Blackjack.mk_card "J" "Diamonds";
+  Blackjack.mk_card "Q" "Diamonds";
+  Blackjack.mk_card "K" "Diamonds";
+] 
+  else ref (Blackjack.start_game num_decks)
+  with _ -> ref (Blackjack.start_game num_decks)
+let discard = ref Blackjack.empty
+let dhand = ref Blackjack.empty
+let (splits_lst : Blackjack.card list ref list ref) = ref []
 let starting_chips = try int_of_string Sys.argv.(2) with _ -> 100
 let chips = ref starting_chips
 let bet = ref 0
@@ -37,9 +61,7 @@ let rec dealerAI () =
   (**[reset] hands for a new round*)
 let reset lchand =
   discard := !discard @ !lchand;
-  lchand := Blackjack.empty;
-  discard := !discard @ !dhand;
-  dhand := Blackjack.empty
+  lchand := Blackjack.empty
 
 let rec get_bet () =
   print_string "Enter bet: ";
@@ -57,10 +79,36 @@ let rec get_bet () =
     get_bet ()
   ) else chips := !chips - !bet
 
+let close_round lchand =
+    if List.length !lchand = 0 then () else (
+      let m = ref 1 in
+      if Blackjack.cmp (List.hd !lchand) (Blackjack.mk_card "dd" "") = 0 then (
+        lchand := List.tl !lchand;
+        if Blackjack.eval !lchand > 21 then (
+          m:= 0; 
+        ) else m := 2
+      );
+      print_hand lchand;
+      if !m = 0 then print_endline "BUSTED";
+      print_newline ();
+      dealerAI ();
+    if Blackjack.eval !dhand > 21 then (
+      print_endline "Dealer BUST";
+      chips := !chips + (!bet * 2 * !m)
+    ) else (
+      let mult = Blackjack.showdown !lchand !dhand in
+      if mult = 2 then print_endline "Player win" else (
+        if mult = 1 then print_endline "Push" else print_endline "Dealer win"
+      );
+      chips := !chips + (!bet * mult * !m)
+    );
+    print_newline ();
+    reset lchand)
+
 let rec bjloop lchand = 
     (*First two cards*)
   if List.length !lchand = 0 then
-    (print_endline ("Your chips: " ^ string_of_int !chips);
+    (print_endline ("\nYour chips: " ^ string_of_int !chips);
     if !chips = 0 then (
       print_endline "You are BROKE";
       bet := 0
@@ -79,56 +127,108 @@ let rec bjloop lchand =
   print_newline ();
     (*Input checks*)
   let s = read_line () in
-  if s = "hit" then (
+  if s = "hit" || s = "h" then ((*I should've written this with pattern matching but I didn't thin far ahead enough*)
     Blackjack.hit lchand deck;
-    ); (*TODO: after implementing betting, add checks for: double down, split, insurance*)
-  if s = "stand" then (
-    dealerAI ();
-    if Blackjack.eval !dhand > 21 then (
-      print_endline "Dealer BUST";
-      chips := !chips + (!bet * 2)
-    ) else (
-      let mult = Blackjack.showdown !lchand !dhand in
-      if mult = 2 then print_endline "Player win" else (
-        if mult = 1 then print_endline "Push" else print_endline "Dealer win"
-      );
-      chips := !chips + (!bet * mult)
     );
-    reset lchand
-  );
-  if s = "double down" then (
+  if s = "stand" || s = "s" then ((*close this hand*)) else
+    ( (*stand check*)
+  if s = "double down" || s = "dd" then (
     if !chips < !bet then print_endline "You don't have enough chips" else (
-      if List.length !lchand > 2 then print_endline "You have already hit" else
+      if List.length !lchand > 2 then (
+        print_endline "You have already hit";
+        bjloop lchand
+      )else
         (chips := !chips - !bet;
-        bet := !bet * 2;
         Blackjack.hit lchand deck;
         print_hand lchand;
-        dealerAI ();
-        if Blackjack.eval !dhand > 21 then (
-          print_endline "Dealer BUST";
-          chips := !chips + (!bet * 2)
-        ) else (
-          let mult = Blackjack.showdown !lchand !dhand in
-          if mult = 2 then print_endline "Player win" else (
-            if mult = 1 then print_endline "Push" else print_endline "Dealer win"
-          );
-          chips := !chips + (!bet * mult)
-        );
-        reset lchand)
+        lchand := [Blackjack.mk_card "dd" ""] @ !lchand) (*💀💀💀*)
     )
-  );
+  ) else
+  (
+    if s = "split" || s = "st" then (
+    if List.length !lchand = 2 && Blackjack.cmp (List.hd !lchand) (List.hd (List.tl !lchand)) = 0 then (
+      if !chips < !bet then print_endline "You do not have enough chips to split" else
+        (let c = [List.hd (List.tl !lchand)] in
+          lchand := [List.hd !lchand];
+          let spl_lst = [ref c] in
+          Blackjack.hit lchand deck;
+          chips := !chips - !bet;
+          let rec itlst = function
+            | h::t -> 
+              if List.length !h < 2 then Blackjack.hit h deck;
+              bjloop h; 
+              splits_lst := !splits_lst @ [h];
+              itlst t
+            | _ -> ()
+          in
+          itlst spl_lst
+          )
+    ) else print_endline "Cannot split this hand"; bjloop lchand
+  ) else 
+    (
     (*Game state checks*)
   if Blackjack.bust !lchand then (
     print_hand lchand;
     print_endline "BUSTED";
     reset lchand
-  );
-  if List.length !deck < num_decks * 26 && List.length !lchand = 0 then ( (*TODO: replace if statement later to have a user controlled %*)
-    print_endline "Shuffling";
+  ) else(*close this hand*)
+  (
+    if List.length !deck < num_decks * 26 && List.length !lchand = 0 then ( (*TODO: replace if statement later to have a user controlled %*)
+    print_endline "\n...Shuffling...";
     Blackjack.shuffle deck discard
   );
     (*Print statements*)
   print_newline ();
-  bjloop lchand)
+  bjloop lchand)))))
 
-let () = bjloop hand
+  let rec handler (spl_lst : Blackjack.card list ref list ref) =
+    let rec play_loop lst =
+      match !lst with
+      | h::t -> bjloop h; 
+                spl_lst := !spl_lst @ [h];
+                lst := t;
+                play_loop lst
+      | _ -> ();
+    in 
+    let tmp_lst = ref !spl_lst in (*💀💀💀*)
+    spl_lst := [];
+    play_loop tmp_lst;
+    let rec close_loop lst =
+      match !lst with
+      | h::t -> close_round h;
+                lst := t;
+                close_loop lst
+      | _ -> ()
+    in
+    close_loop spl_lst;
+    reset dhand;
+    if List.length !deck < num_decks * 26 then (
+      print_endline "\n...Shuffling...\n";
+      Blackjack.shuffle deck discard);
+    splits_lst := [ref Blackjack.empty];
+    if !chips = 0 then print_endline "You are BROKE" else
+    handler splits_lst
+
+(*To the poor soul (future me) who has to look at this code:
+   The basic strcture is that hands(card list ref)
+   are stored splits_lst(card list ref list ref) 
+   The handler was originally designed to iterate each
+   item in splits_lst through bjloop but in practice it never has to because
+   the only instance where it would have to, splitting hands, is handled
+   by the local function itlst in the "split" branch of the if-else tree
+   The handler does, however, close each hand in splits_lst
+   Rewriting bjloop to use pattern matching would look something like this:
+
+   let s = read_line () in
+   | "hit" -> (hit) bjloop lchand
+   | "stand" -> ()
+   | "double down" -> (dd)
+   | "split" -> (split) itlst spl_lst
+   | _ -> bjloop lchand
+   
+   Note about doubling down: the way the program keeps track of which
+   hand has been doubled down is by adding an "invisible" card "dd of"*)
+
+let () = 
+    splits_lst := [ref Blackjack.empty];
+    handler splits_lst
