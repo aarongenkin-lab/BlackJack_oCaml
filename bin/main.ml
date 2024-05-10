@@ -132,6 +132,16 @@ let rec bjloop lchand =
     );
   if s = "stand" || s = "s" then ((*close this hand*)) else
     ( (*stand check*)
+  if s = "surrender" || s = "ff" then (
+    if List.length !lchand > 2 then (
+      print_endline "You have already hit";
+      bjloop lchand
+    ) else (
+      chips := !chips + (!bet / 2);
+      lchand := []
+    )
+  ) else 
+    (
   if s = "double down" || s = "dd" then (
     if !chips < !bet then print_endline "You don't have enough chips" else (
       if List.length !lchand > 2 then (
@@ -179,7 +189,7 @@ let rec bjloop lchand =
   );
     (*Print statements*)
   print_newline ();
-  bjloop lchand)))))
+  bjloop lchand))))))
 
   let rec handler (spl_lst : Blackjack.card list ref list ref) =
     let rec play_loop lst =

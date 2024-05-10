@@ -7,7 +7,7 @@ let ah_card =
   |        A|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 2h_card =
+let twoh_card =
   " _________\n\
   |2        |\n\
   |    ♥    |\n\
@@ -16,7 +16,7 @@ let 2h_card =
   |        2|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 3h_card =
+let threeh_card =
   " _________\n\
   |3        |\n\
   |    ♥    |\n\
@@ -25,7 +25,7 @@ let 3h_card =
   |        3|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 4h_card =
+let fourh_card =
   " _________\n\
   |4        |\n\
   |  ♥  ♥   |\n\
@@ -34,7 +34,7 @@ let 4h_card =
   |        4|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 5h_card =
+let fiveh_card =
   " _________\n\
   |5        |\n\
   |  ♥  ♥   |\n\
@@ -43,7 +43,7 @@ let 5h_card =
   |        5|\n\
    ‾‾‾‾‾‾‾‾\n"
 (* Hearts *)
-let 6h_card =
+let sixh_card =
   " _________\n\
   |6        |\n\
   |  ♥  ♥   |\n\
@@ -52,7 +52,7 @@ let 6h_card =
   |        6|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 7h_card =
+let sevenh_card =
   " _________\n\
   |7        |\n\
   |  ♥  ♥   |\n\
@@ -61,7 +61,7 @@ let 7h_card =
   |        7|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 8h_card =
+let eighth_card =
   " _________\n\
   |8        |\n\
   | ♥    ♥  |\n\
@@ -70,7 +70,7 @@ let 8h_card =
   |        8|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 9h_card =
+let nineh_card =
   " _________\n\
   |9        |\n\
   | ♥    ♥  |\n\
@@ -79,7 +79,7 @@ let 9h_card =
   |        9|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 10h_card =
+let tenh_card =
   " _________\n\
   |10       |\n\
   | ♥  ♥  ♥ |\n\
@@ -125,7 +125,7 @@ let ad_card =
   |        A|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 2d_card =
+let two_d_card =
   " _________\n\
   |2        |\n\
   |    ♦    |\n\
@@ -133,7 +133,7 @@ let 2d_card =
   |    ♦    |\n\
   |        2|\n\
    ‾‾‾‾‾‾‾‾\n"
-let 3d_card =
+let three_d_card =
   " _________\n\
   |3        |\n\
   |   ♦ ♦   |\n\
@@ -142,7 +142,7 @@ let 3d_card =
   |        3|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 4d_card =
+let four_d_card =
   " _________\n\
   |4        |\n\
   |  ♦   ♦  |\n\
@@ -151,7 +151,7 @@ let 4d_card =
   |        4|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 5d_card =
+let five_d_card =
   " _________\n\
   |5        |\n\
   |  ♦   ♦  |\n\
@@ -160,7 +160,7 @@ let 5d_card =
   |        5|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 6d_card =
+let six_d_card =
   " _________\n\
   |6        |\n\
   |  ♦   ♦  |\n\
@@ -169,7 +169,7 @@ let 6d_card =
   |        6|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 7d_card =
+let seven_d_card =
   " _________\n\
   |7        |\n\
   |  ♦   ♦  |\n\
@@ -178,7 +178,7 @@ let 7d_card =
   |        7|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 8d_card =
+let eight_d_card =
   " _________\n\
   |8        |\n\
   | ♦     ♦ |\n\
@@ -187,7 +187,7 @@ let 8d_card =
   |        8|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 9d_card =
+let nine_d_card =
   " _________\n\
   |9        |\n\
   | ♦     ♦ |\n\
@@ -196,7 +196,7 @@ let 9d_card =
   |        9|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 10d_card =
+let ten_d_card =
   " _________\n\
   |10       |\n\
   | ♦  ♦  ♦ |\n\
@@ -242,7 +242,7 @@ let ac_card =
   |        A|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 2c_card =
+let twoc_card =
   " _________\n\
   |2        |\n\
   |    ♣    |\n\
@@ -251,7 +251,7 @@ let 2c_card =
   |        2|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 3c_card =
+let three_c_card =
   " _________\n\
   |3        |\n\
   |   ♣ ♣   |\n\
@@ -260,7 +260,7 @@ let 3c_card =
   |        3|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 4c_card =
+let four_c_card =
   " _________\n\
   |4        |\n\
   |  ♣   ♣  |\n\
@@ -269,7 +269,7 @@ let 4c_card =
   |        4|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 5c_card =
+let five_c_card =
   " _________\n\
   |5        |\n\
   |  ♣   ♣  |\n\
@@ -278,7 +278,7 @@ let 5c_card =
   |        5|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 6c_card =
+let six_c_card =
   " _________\n\
   |6        |\n\
   |  ♣   ♣  |\n\
@@ -287,7 +287,7 @@ let 6c_card =
   |        6|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 7c_card =
+let seven_c_card =
   " _________\n\
   |7        |\n\
   |  ♣   ♣  |\n\
@@ -296,7 +296,7 @@ let 7c_card =
   |        7|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 8c_card =
+let eight_c_card =
   " _________\n\
   |8        |\n\
   | ♣     ♣ |\n\
@@ -305,7 +305,7 @@ let 8c_card =
   |        8|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 9c_card =
+let nine_c_card =
   " _________\n\
   |9        |\n\
   | ♣     ♣ |\n\
@@ -314,7 +314,7 @@ let 9c_card =
   |        9|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 10c_card =
+let ten_c_card =
   " _________\n\
   |10       |\n\
   | ♣  ♣  ♣ |\n\
@@ -359,7 +359,7 @@ let as_card =
   |        A|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 2s_card =
+let twos_card =
   " _________\n\
   |2        |\n\
   |    ♠    |\n\
@@ -368,7 +368,7 @@ let 2s_card =
   |        2|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 3s_card =
+let three_s_card =
   " _________\n\
   |3        |\n\
   |   ♠ ♠   |\n\
@@ -377,7 +377,7 @@ let 3s_card =
   |        3|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 4s_card =
+let four_s_card =
   " _________\n\
   |4        |\n\
   |  ♠   ♠  |\n\
@@ -386,7 +386,7 @@ let 4s_card =
   |        4|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 5s_card =
+let five_s_card =
   " _________\n\
   |5        |\n\
   |  ♠   ♠  |\n\
@@ -395,7 +395,7 @@ let 5s_card =
   |        5|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 6s_card =
+let six_s_card =
   " _________\n\
   |6        |\n\
   |  ♠   ♠  |\n\
@@ -404,7 +404,7 @@ let 6s_card =
   |        6|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 7s_card =
+let seven_s_card =
   " _________\n\
   |7        |\n\
   |  ♠   ♠  |\n\
@@ -413,7 +413,7 @@ let 7s_card =
   |        7|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 8s_card =
+let eight_s_card =
   " _________\n\
   |8        |\n\
   | ♠     ♠ |\n\
@@ -422,7 +422,7 @@ let 8s_card =
   |        8|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 9s_card =
+let nine_s_card =
   " _________\n\
   |9        |\n\
   | ♠     ♠ |\n\
@@ -431,7 +431,7 @@ let 9s_card =
   |        9|\n\
    ‾‾‾‾‾‾‾‾\n"
 
-let 10s_card =
+let ten_s_card =
   " _________\n\
   |10       |\n\
   | ♠  ♠  ♠ |\n\
