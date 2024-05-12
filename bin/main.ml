@@ -43,7 +43,7 @@ let print_hand lchand =
 let print_dhand_hole () = 
   print_endline "Dealer's hand:";
   print_endline (Blackjack.to_string (List.hd !dhand));
-  print_endline "? of ?"
+  print_endline (Blackjack.to_string (Blackjack.mk_card "" ""))
 
 let print_dhand () =
   print_endline "Dealer's hand:";

@@ -1,3 +1,5 @@
+open Ascii
+
 module type Deck = sig
   type card
   val mk_deck : card list
@@ -112,7 +114,60 @@ module BJDeck : Deck = struct
     | c when cmp_val c > cmp_val c2 -> 1
     | _ -> 0
 
-  let to_string c = (fst c) ^ " of " ^ (snd c)
+  let to_string = function
+  |("2","Spades") -> two_s_card
+  |("3","Spades") -> three_s_card
+  |("4","Spades") -> four_s_card
+  |("5","Spades") -> five_s_card
+  |("6","Spades") -> six_s_card
+  |("7","Spades") -> seven_s_card
+  |("8","Spades") -> eight_s_card
+  |("9","Spades") -> nine_s_card
+  |("10","Spades") -> ten_s_card
+  |("J","Spades") -> j_s_card
+  |("Q","Spades") -> q_s_card
+  |("K","Spades") -> k_s_card
+  |("A","Spades") -> a_s_card
+  |("2","Hearts") -> two_h_card
+  |("3","Hearts") -> three_h_card
+  |("4","Hearts") -> four_h_card
+  |("5","Hearts") -> five_h_card
+  |("6","Hearts") -> six_h_card
+  |("7","Hearts") -> seven_h_card
+  |("8","Hearts") -> eight_h_card
+  |("9","Hearts") -> nine_h_card
+  |("10","Hearts") -> ten_h_card
+  |("J","Hearts") -> j_h_card
+  |("Q","Hearts") -> q_h_card
+  |("K","Hearts") -> k_h_card
+  |("A","Hearts") -> a_h_card
+  |("2","Clubs") -> two_c_card
+  |("3","Clubs") -> three_c_card
+  |("4","Clubs") -> four_c_card
+  |("5","Clubs") -> five_c_card
+  |("6","Clubs") -> six_c_card
+  |("7","Clubs") -> seven_c_card
+  |("8","Clubs") -> eight_c_card
+  |("9","Clubs") -> nine_c_card
+  |("10","Clubs") -> ten_c_card
+  |("J","Clubs") -> j_c_card
+  |("Q","Clubs") -> q_c_card
+  |("K","Clubs") -> k_c_card
+  |("A","Clubs") -> a_c_card
+  |("2","Diamonds") -> two_d_card
+  |("3","Diamonds") -> three_d_card
+  |("4","Diamonds") -> four_d_card
+  |("5","Diamonds") -> five_d_card
+  |("6","Diamonds") -> six_d_card
+  |("7","Diamonds") -> seven_d_card
+  |("8","Diamonds") -> eight_d_card
+  |("9","Diamonds") -> nine_d_card
+  |("10","Diamonds") -> ten_d_card
+  |("J","Diamonds") -> j_d_card
+  |("Q","Diamonds") -> q_d_card
+  |("K","Diamonds") -> k_d_card
+  |("A","Diamonds") -> a_d_card
+  | _ -> card_back
 
 end
 
