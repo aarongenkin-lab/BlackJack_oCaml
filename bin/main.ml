@@ -1,244 +1,171 @@
-open Final_proj
+let host_ip =
+  if Array.length Sys.argv < 4 then
+    failwith
+      "Usage: dune exec bin/main.exe <server | client> <ip> <port> ?<username>\n"
+  else Unix.inet_addr_of_string Sys.argv.(2)
 
+let host_port = int_of_string Sys.argv.(3)
+let username = if Array.length Sys.argv > 4 then Sys.argv.(4) else "anon"
 
-(*This is probably the worst OCaml code I have ever written
-   It works but modifying it will be hell
-   It was mostly caused by a lack of thought and foresight early on
-   which led to an over-reliance on imperative features and poor coding
-   practice
-   The lesson is don't be lazy, the poor choices you make now WILL compound
-   into mostrosities like the spaghetti below
-   Thankfully this code can be abstracted and no one will ever have to look
-   at it again*)
-let num_decks = try int_of_string Sys.argv.(1) with _ -> 6
-let deck = try if Sys.argv.(3) = "debug" then ref [
-  Blackjack.mk_card "A" "Spades";
-  Blackjack.mk_card "A" "Spades";
-  Blackjack.mk_card "A" "Spades";
-  Blackjack.mk_card "A" "Diamonds";
-  Blackjack.mk_card "A" "Clubs";
-  Blackjack.mk_card "J" "Spades";
-  Blackjack.mk_card "Q" "Spades";
-  Blackjack.mk_card "K" "Spades";
-  Blackjack.mk_card "10" "Spades";
-  Blackjack.mk_card "J" "Diamonds";
-  Blackjack.mk_card "Q" "Diamonds";
-  Blackjack.mk_card "K" "Diamonds";
-] 
-  else ref (Blackjack.start_game num_decks)
-  with _ -> ref (Blackjack.start_game num_decks)
-let discard = ref Blackjack.empty
-let dhand = ref Blackjack.empty
-let (splits_lst : Blackjack.card list ref list ref) = ref []
-let starting_chips = try int_of_string Sys.argv.(2) with _ -> 100
-let chips = ref starting_chips
-let bet = ref 0
+type cli = {
+  addr : Unix.sockaddr;
+  ic : Lwt_io.input_channel;
+  oc : Lwt_io.output_channel;
+}
 
-let print_hand lchand =
-  if Blackjack.eval !lchand = 0 then () else
-  (print_endline "Your hand:";
-  List.iter print_endline (List.map Blackjack.to_string !lchand);
-  print_endline ("Hand value: " ^ (string_of_int (Blackjack.eval !lchand))))
+let users : cli list ref = ref []
 
-let print_dhand_hole () = 
-  print_endline "Dealer's hand:";
-  print_endline (Blackjack.to_string (List.hd !dhand));
-  print_endline (Blackjack.to_string (Blackjack.mk_card "" ""))
+(** [string_of_sockaddr] converts a [Unix.sockaddr] into a [string]*)
+let string_of_sockaddr = function
+  | Unix.ADDR_UNIX s -> s
+  | ADDR_INET (ip, port) ->
+      Printf.sprintf "%s:%d" (Unix.string_of_inet_addr ip) port
 
-let print_dhand () =
-  print_endline "Dealer's hand:";
-  (List.iter print_endline (List.map Blackjack.to_string !dhand);
-  print_endline ("Hand value: " ^ (string_of_int (Blackjack.eval !dhand))))
+(** [rm_lst x lst] removes [x] from [lst]*)
+let rm_lst x lst = List.filter (fun y -> if x = y then false else true) lst
 
-  (**[dealerAI] runs the dealer's turn*)
-let rec dealerAI () = 
-  print_dhand ();
-  if Blackjack.eval !dhand < 17 then (
-    Blackjack.hit dhand deck;
-    dealerAI ();
-  ) else ()
+let rm_user x lst =
+  List.filter (fun y -> if x = y.addr then false else true) lst
 
-  (**[reset] hands for a new round*)
-let reset lchand =
-  discard := !discard @ !lchand;
-  lchand := Blackjack.empty
+(*I'm pretty sure that this isn't necessary anymore but I'm afraid touching it
+  is gonna break something*)
+let line_in ic = try Lwt_io.read_line ic with _ -> Lwt.return ":dc"
 
-let rec get_bet () =
-  print_string "Enter bet: ";
-  let inp = 
-    let i = read_line () in
-    try Some (int_of_string i) with _ -> None
+(**[broadcast user_lst fmsg] prints [fmsg] to the out_channels of every user in
+   [user_lst]*)
+let rec broadcast user_lst fmsg =
+  match user_lst with
+  | h :: t ->
+      (*let%lwt () = Lwt_io.printl ("broadcasting to " ^ string_of_sockaddr
+        h.addr) in*)
+      let%lwt () = Lwt_io.fprintl h.oc fmsg in
+      let%lwt () = Lwt_io.flush h.oc in
+      broadcast t fmsg
+  | [] -> Lwt.return ()
+
+(**[dc_handler addr un] Prints the disconnect message for user [un] with address [addr]
+    and removes them from the users list]*)
+let dc_handler addr un =
+  let%lwt () =
+    Lwt_io.printl (un ^ " (" ^ string_of_sockaddr addr ^ ") has disconnected")
   in
-  if Option.is_none inp || Option.get inp < 1 then (
-    print_endline "Invalid input (Needs to be an integer greater than 0)";
-    get_bet ()
-  ) else
-  bet := Option.get inp;
-  if !bet > !chips then (
-    print_endline "You can't bet more than you have!";
-    get_bet ()
-  ) else chips := !chips - !bet
+  users := rm_user addr !users;
+  let%lwt () = broadcast !users (un ^ " has left the chat") in
+  Lwt.return ()
 
-let close_round lchand =
-    if List.length !lchand = 0 then () else (
-      let m = ref 1 in
-      if Blackjack.cmp (List.hd !lchand) (Blackjack.mk_card "dd" "") = 0 then (
-        lchand := List.tl !lchand;
-        if Blackjack.eval !lchand > 21 then (
-          m:= 0; 
-        ) else m := 2
-      );
-      print_hand lchand;
-      if !m = 0 then print_endline "BUSTED";
-      print_newline ();
-      dealerAI ();
-    if Blackjack.eval !dhand > 21 then (
-      print_endline "Dealer BUST";
-      chips := !chips + (!bet * 2 * !m)
-    ) else (
-      let mult = Blackjack.showdown !lchand !dhand in
-      if mult = 2 then print_endline "Player win" else (
-        if mult = 1 then print_endline "Push" else print_endline "Dealer win"
-      );
-      chips := !chips + (!bet * mult * !m)
-    );
-    print_newline ();
-    reset lchand)
+(**[ch_loop addr ic oc un] is the portion of the client handler which loops
+   indefinitely. It monitors for input from clients and broadcasts it to every
+   other client Upon reaching the eof of the client's [ic], that client is
+   removed from the users list*)
+let rec ch_loop addr ic oc (un : string) =
+  let%lwt msg = Lwt.catch (fun () -> line_in ic) (fun _ -> Lwt.return ":dc") in
+  if msg = ":dc" then dc_handler addr un
+  else
+    let fmsg = "*" ^ un ^ " says* " ^ msg in
+    let%lwt () = Lwt_io.printl fmsg in
+    let%lwt () = broadcast !users fmsg in
+    let%lwt () = Lwt_io.printl "Message received from" in
+    let%lwt () = Lwt_io.printl (string_of_sockaddr addr) in
+    let%lwt () = Lwt_io.flush oc in
+    ch_loop addr ic oc un
 
-let rec bjloop lchand = 
-    (*First two cards*)
-  if List.length !lchand = 0 then
-    (print_endline ("\nYour chips: " ^ string_of_int !chips);
-    if !chips = 0 then (
-      print_endline "You are BROKE";
-      bet := 0
-    ) else
-    get_bet ();
-    Blackjack.hit lchand deck;
-    Blackjack.hit lchand deck;
-    Blackjack.hit dhand deck;
-    Blackjack.hit dhand deck) 
-  else ();
-  if !chips = 0 && !bet = 0 then () else (*Broke check*)
-  (
-  print_dhand_hole ();
-  print_newline ();
-  print_hand lchand;
-  print_newline ();
-    (*Input checks*)
-  let s = read_line () in
-  if s = "hit" || s = "h" then ((*I should've written this with pattern matching but I didn't thin far ahead enough*)
-    Blackjack.hit lchand deck;
-    );
-  if s = "stand" || s = "s" then ((*close this hand*)) else
-    ( (*stand check*)
-  if s = "surrender" || s = "ff" then (
-    if List.length !lchand > 2 then (
-      print_endline "You have already hit";
-      bjloop lchand
-    ) else (
-      chips := !chips + (!bet / 2);
-      lchand := []
-    )
-  ) else 
-    (
-  if s = "double down" || s = "dd" then (
-    if !chips < !bet then print_endline "You don't have enough chips" else (
-      if List.length !lchand > 2 then (
-        print_endline "You have already hit";
-        bjloop lchand
-      )else
-        (chips := !chips - !bet;
-        Blackjack.hit lchand deck;
-        print_hand lchand;
-        lchand := [Blackjack.mk_card "dd" ""] @ !lchand) (*💀💀💀*)
-    )
-  ) else
-  (
-    if s = "split" || s = "st" then (
-    if List.length !lchand = 2 && Blackjack.cmp (List.hd !lchand) (List.hd (List.tl !lchand)) = 0 then (
-      if !chips < !bet then print_endline "You do not have enough chips to split" else
-        (let c = [List.hd (List.tl !lchand)] in
-          lchand := [List.hd !lchand];
-          let spl_lst = [ref c] in
-          Blackjack.hit lchand deck;
-          chips := !chips - !bet;
-          let rec itlst = function
-            | h::t -> 
-              if List.length !h < 2 then Blackjack.hit h deck;
-              bjloop h; 
-              splits_lst := !splits_lst @ [h];
-              itlst t
-            | _ -> ()
-          in
-          itlst spl_lst
-          )
-    ) else print_endline "Cannot split this hand"; bjloop lchand
-  ) else 
-    (
-    (*Game state checks*)
-  if Blackjack.bust !lchand then (
-    print_hand lchand;
-    print_endline "BUSTED";
-    reset lchand
-  ) else(*close this hand*)
-  (
-    if List.length !deck < num_decks * 26 && List.length !lchand = 0 then ( (*TODO: replace if statement later to have a user controlled %*)
-    print_endline "\n...Shuffling...";
-    Blackjack.shuffle deck discard
-  );
-    (*Print statements*)
-  print_newline ();
-  bjloop lchand))))))
+(**[print_lst] prints the given list of [Unix.sockaddr]*)
+let rec print_lst = function
+  | h :: t ->
+      print_endline (string_of_sockaddr h.addr);
+      print_lst t
+  | [] -> ()
 
-  let rec handler (spl_lst : Blackjack.card list ref list ref) =
-    let rec play_loop lst =
-      match !lst with
-      | h::t -> bjloop h; 
-                spl_lst := !spl_lst @ [h];
-                lst := t;
-                play_loop lst
-      | _ -> ();
-    in 
-    let tmp_lst = ref !spl_lst in (*💀💀💀*)
-    spl_lst := [];
-    play_loop tmp_lst;
-    let rec close_loop lst =
-      match !lst with
-      | h::t -> close_round h;
-                lst := t;
-                close_loop lst
-      | _ -> ()
+(**[client_handler client_socket_adress (client_in, client_out)] handles initial
+   connection of a client and prints the join message*)
+let client_handler (client_socket_address : Unix.sockaddr)
+    (client_in, client_out) =
+  users :=
+    { addr = client_socket_address; ic = client_in; oc = client_out } :: !users;
+  print_endline "current user list:";
+  print_lst !users;
+  let%lwt un = Lwt_io.read_line client_in in
+  let%lwt () =
+    Lwt_io.printl
+      ("I got a connection from " ^ string_of_sockaddr client_socket_address)
+  in
+  let%lwt () = Lwt_io.printl (un ^ " has joined the chat") in
+  let%lwt () = broadcast !users (un ^ " has joined the chat") in
+  try ch_loop client_socket_address client_in client_out un
+  with _ -> Lwt.return ()
+
+(**[run_server ()] initializes a server*)
+let run_server () =
+  let server () =
+    let%lwt () = Lwt_io.printl "I am the server." in
+    let%lwt running_server =
+      Lwt_io.establish_server_with_client_address
+        (Unix.ADDR_INET (host_ip, host_port))
+        client_handler
     in
-    close_loop spl_lst;
-    reset dhand;
-    if List.length !deck < num_decks * 26 then (
-      print_endline "\n...Shuffling...\n";
-      Blackjack.shuffle deck discard);
-    splits_lst := [ref Blackjack.empty];
-    if !chips = 0 then print_endline "You are BROKE" else
-    handler splits_lst
+    let (never_resolved : unit Lwt.t), _unused_resolver = Lwt.wait () in
+    never_resolved
+  in
+  Lwt_main.run (server ())
 
-(*To the poor soul (future me) who has to look at this code:
-   The basic strcture is that hands(card list ref)
-   are stored splits_lst(card list ref list ref) 
-   The handler was originally designed to iterate each
-   item in splits_lst through bjloop but in practice it never has to because
-   the only instance where it would have to, splitting hands, is handled
-   by the local function itlst in the "split" branch of the if-else tree
-   The handler does, however, close each hand in splits_lst
-   Rewriting bjloop to use pattern matching would look something like this:
+(**[c_receive_loop ic] continuously checks for input from [ic]*)
+let rec c_receive_loop ic =
+  let%lwt fmsg = Lwt.catch (fun () -> line_in ic) (fun _ -> Lwt.return ":dc") in
+  if fmsg = ":dc" then Lwt.return ()
+  else (
+    print_endline fmsg;
+    c_receive_loop ic)
 
-   let s = read_line () in
-   | "hit" -> (hit) bjloop lchand
-   | "stand" -> ()
-   | "double down" -> (dd)
-   | "split" -> (split) itlst spl_lst
-   | _ -> bjloop lchand
-   
-   Note about doubling down: the way the program keeps track of which
-   hand has been doubled down is by adding an "invisible" card "dd of"*)
+(**[c_send_loop ic oc] prints client inputs to the server's [oc] indefinitely*)
+let c_send_loop ic oc =
+  let%lwt msg = Lwt_io.read_line Lwt_io.stdin in
+  let%lwt () = Lwt_io.fprintl oc msg in
+  let%lwt () = Lwt_io.flush oc in
+  Lwt.return ()
 
-let () = 
-    splits_lst := [ref Blackjack.empty];
-    handler splits_lst
+(**[run_client ()] initializes a client*)
+let run_client () =
+  let client () =
+    let%lwt server_in, server_out =
+      Lwt_io.open_connection (Unix.ADDR_INET (host_ip, host_port))
+    in
+    let%lwt () = Lwt_io.fprintl server_out username in
+    let%lwt () = Lwt_io.flush server_out in
+    Lwt.return (server_in, server_out)
+  in
+  let channels = Lwt_main.run (client ()) in
+  let ic = fst channels in
+  let oc = snd channels in
+  let rec loop () =
+    let sender = c_send_loop ic oc in
+    let receiver = c_receive_loop ic in
+    Lwt_main.run (Lwt.pick [ sender; receiver ]);
+    loop ()
+  in
+  loop ()
+
+(*test to make sure [c_receive_loop] works*)
+let run_receiver () =
+  let receiver () =
+    let%lwt () = Lwt_io.printl "I am a test receiver" in
+    let%lwt server_in, server_out =
+      Lwt_io.open_connection (Unix.ADDR_INET (host_ip, host_port))
+    in
+    let%lwt () = Lwt_io.fprintl server_out username in
+    let%lwt () = Lwt_io.flush server_out in
+    c_receive_loop server_in
+  in
+  Lwt_main.run (receiver ())
+
+let _ =
+  let print_usage () =
+    Printf.printf "Usage: %s <server | client> <ip> <port> ?<username>\n"
+      Sys.argv.(0)
+  in
+  if Array.length Sys.argv < 4 then print_usage ()
+  else
+    match Sys.argv.(1) with
+    | "server" -> run_server ()
+    | "client" -> run_client ()
+    | "test_receive" -> run_receiver ()
+    | _ -> print_usage ()
