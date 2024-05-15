@@ -192,15 +192,20 @@ let shuffle deck discard =
 
 let eval h = BJDeck.eval h
 let bust h = if eval h > 21 then true else false
-let blackjack h = if eval h = 21 then true else false
+let blackjack h = (List.length h = 2) && (eval h = 21)
 
 let showdown p d = 
-  if eval d > 21 then 2 else
-  let diff = (eval p) - (eval d) in
-  match diff with
-  | d when d > 0 -> 2 (*payout rates: win doubles bet, push returns bet, loss takes bet*)
-  | d when d = 0 -> 1
-  | _ -> 0
+  let pval = eval p in
+  let dval = eval d in
+  if pval = 21 && dval = 21 && blackjack p && blackjack d then 1
+  else if pval = 21 && blackjack p then 2
+  else if dval > 21 then 2
+  else
+    let diff = pval - dval in
+    match diff with
+    | d when d > 0 -> 2
+    | d when d = 0 -> 1
+    | _ -> 0
 
 let hit h d = 
   h := !h @ [(BJDeck.draw !d)];
