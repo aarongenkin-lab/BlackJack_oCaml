@@ -35,6 +35,7 @@ let (splits_lst : Blackjack.card list ref list ref) = ref []
 let starting_chips = try int_of_string Sys.argv.(2) with _ -> 100
 let chips = ref starting_chips
 let bet = ref 0
+let count = ref 0
 
 let print_hand lchand =
   if Blackjack.eval !lchand = 0 then ()
@@ -70,6 +71,8 @@ let rec get_bet () =
   print_string "Enter bet: ";
   let inp =
     let i = read_line () in
+    if i = "count" || i = "c" then 
+      print_endline ("Current count: " ^ (string_of_int !count));
     try Some (int_of_string i) with _ -> None
   in
   if Option.is_none inp || Option.get inp < 1 then (
@@ -80,6 +83,27 @@ let rec get_bet () =
     print_endline "You can't bet more than you have!";
     get_bet ())
   else chips := !chips - !bet
+
+let rec update_count = function
+| h::t -> 
+  let u_count c =
+    match Blackjack.eval [c] with
+    | 2
+    | 3
+    | 4
+    | 5
+    | 6 -> count := !count + 1
+    | 7
+    | 8
+    | 9 -> ()
+    | 10
+    | 11
+    | 1 -> count := !count - 1
+    | _ -> ()
+  in
+  u_count h;
+  update_count t
+| [] -> ()
 
 let close_round lchand =
   if List.length !lchand = 0 then ()
@@ -102,6 +126,7 @@ let close_round lchand =
        else print_endline "Dealer win";
        chips := !chips + (!bet * mult * !m));
     print_newline ();
+    update_count !lchand;
     reset lchand
 
 let rec bjloop lchand =
@@ -126,13 +151,13 @@ let rec bjloop lchand =
     print_newline ();
     if Blackjack.blackjack !dhand then (
       print_endline "Dealer Blackjack";
-      print_endline "Bet returned";
-      chips := !chips + (!bet * Blackjack.showdown !lchand !dhand);
-      reset lchand;
-      reset dhand)
+      print_newline ();
+      close_round lchand)
     else
       (*Input checks*)
       let s = read_line () in
+      if s = "count" || s = "c" then 
+        print_endline ("Current count: " ^ (string_of_int !count));
       if s = "hit" || s = "h" then
         (*I should've written this with pattern matching but I didn't thin far
           ahead enough*)
@@ -184,11 +209,11 @@ let rec bjloop lchand =
               Blackjack.bust !lchand then (
         print_hand lchand;
         print_endline "BUSTED";
+        update_count !lchand;
         reset lchand)
       else (
         (*close this hand*)
         if List.length !deck < num_decks * 26 && List.length !lchand = 0 then (
-          (*TODO: replace if statement later to have a user controlled %*)
           print_endline "\n...Shuffling...";
           Blackjack.shuffle deck discard);
         (*Print statements*)
@@ -218,10 +243,12 @@ let rec handler (spl_lst : Blackjack.card list ref list ref) =
     | _ -> ()
   in
   close_loop spl_lst;
+  update_count !dhand;
   reset dhand;
   if List.length !deck < num_decks * 26 then (
     print_endline "\n...Shuffling...\n";
-    Blackjack.shuffle deck discard);
+    Blackjack.shuffle deck discard;
+    count := 0);
   splits_lst := [ ref Blackjack.empty ];
   if !chips = 0 then print_endline "You are BROKE" else handler splits_lst
 
