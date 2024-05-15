@@ -125,10 +125,10 @@ let rec bjloop lchand =
   print_newline ();
   print_hand lchand;
   print_newline ();
-  if Blackjack.eval !dhand = 21 then (
+  if Blackjack.blackjack !dhand then (
     print_endline "Dealer Blackjack";
     print_endline "Bet returned";
-    chips := !chips + !bet;
+    chips := !chips + !bet * (Blackjack.showdown lchand dhand);
     reset lchand;
     reset dhand
   ) 
