@@ -2,6 +2,7 @@ open Ascii
 
 module type Deck = sig
   type card
+
   val mk_deck : card list
   (** [mk_deck] makes a standard 52-card deck *)
 
@@ -23,158 +24,156 @@ module type Deck = sig
 end
 
 module BJDeck : Deck = struct
-
   type card = string * string (*Rank, Suit*)
 
-  let ranks = ["A"; "2"; "3"; "4"; "5"; "6"; "7"; "8"; "9"; "10"; "J"; "Q"; "K"]
-  let suits = ["Spades"; "Hearts"; "Clubs"; "Diamonds"]
+  let ranks =
+    [ "A"; "2"; "3"; "4"; "5"; "6"; "7"; "8"; "9"; "10"; "J"; "Q"; "K" ]
 
-  let mk_card v s : card = (v,s)
+  let suits = [ "Spades"; "Hearts"; "Clubs"; "Diamonds" ]
+  let mk_card v s : card = (v, s)
 
   let rec cc_helper s = function
-    | h::t -> (h, s) :: cc_helper s t
+    | h :: t -> (h, s) :: cc_helper s t
     | _ -> []
 
-  let rec card_constructor s r = 
+  let rec card_constructor s r =
     match s with
-    | h::t -> cc_helper h r @ card_constructor t r
+    | h :: t -> cc_helper h r @ card_constructor t r
     | _ -> []
 
   let mk_deck = card_constructor suits ranks
 
-  let shuffle d = 
-    let rd = List.map (fun c -> (Random.bits (), c)) d in (*FIXME Random is not initialized in this domain*)
-    let sd = List.sort compare rd in                      (*The cards are always shuffled in the same order*)
+  let shuffle d =
+    let rd = List.map (fun c -> (Random.bits (), c)) d in
+    (*FIXME Random is not initialized in this domain*)
+    let sd = List.sort compare rd in
+    (*The cards are always shuffled in the same order*)
     List.map snd sd
 
   let draw = function
-  | h::_ -> h
-  | _ -> failwith ("Decked out") (* In blackjack, the deck should be reshuffled before
-                                    this becomes an issue. Players should never reach a game state
-                                    where they might draw from an empty deck. *)
-  
+    | h :: _ -> h
+    | _ -> failwith "Decked out"
+  (* In blackjack, the deck should be reshuffled before this becomes an issue.
+     Players should never reach a game state where they might draw from an empty
+     deck. *)
+
   let eval_card = function
-  |("2", _) -> 2
-  |("3", _) -> 3
-  |("4", _) -> 4
-  |("5", _) -> 5
-  |("6", _) -> 6
-  |("7", _) -> 7
-  |("8", _) -> 8
-  |("9", _) -> 9
-  |("10", _)
-  |("J", _)
-  |("Q", _)
-  |("K", _) -> 10
-  |("A", _) -> 11   (* A needs to update value after new cards are added*)
-  |("dd",_) -> 0
-  | _ -> failwith ("Invalid card")
+    | "2", _ -> 2
+    | "3", _ -> 3
+    | "4", _ -> 4
+    | "5", _ -> 5
+    | "6", _ -> 6
+    | "7", _ -> 7
+    | "8", _ -> 8
+    | "9", _ -> 9
+    | "10", _ | "J", _ | "Q", _ | "K", _ -> 10
+    | "A", _ -> 11 (* A needs to update value after new cards are added*)
+    | "dd", _ -> 0
+    | _ -> failwith "Invalid card"
 
   let rec ace_cnt n = function
-  | h::t when h = ("A", "Spades") -> ace_cnt (n+1) t
-  | h::t when h = ("A", "Hearts") -> ace_cnt (n+1) t
-  | h::t when h = ("A", "Clubs") -> ace_cnt (n+1) t
-  | h::t when h = ("A", "Diamonds") -> ace_cnt (n+1) t
-  | _::t -> ace_cnt n t
-  | _ -> n
+    | h :: t when h = ("A", "Spades") -> ace_cnt (n + 1) t
+    | h :: t when h = ("A", "Hearts") -> ace_cnt (n + 1) t
+    | h :: t when h = ("A", "Clubs") -> ace_cnt (n + 1) t
+    | h :: t when h = ("A", "Diamonds") -> ace_cnt (n + 1) t
+    | _ :: t -> ace_cnt n t
+    | _ -> n
 
   let rec ace_red a = function
-  | v when v > 21 -> if a > 0 then ace_red (a-1) (v-10) else v
-  | v -> v
+    | v when v > 21 -> if a > 0 then ace_red (a - 1) (v - 10) else v
+    | v -> v
 
   let rec eval_helper v = function
-  | h::t -> eval_helper (v + (eval_card h)) t
-  | _ -> v
+    | h :: t -> eval_helper (v + eval_card h) t
+    | _ -> v
 
-  let eval h = 
-  let aces = ace_cnt 0 h in
-  let v = eval_helper 0 h in
-  ace_red aces v
+  let eval h =
+    let aces = ace_cnt 0 h in
+    let v = eval_helper 0 h in
+    ace_red aces v
 
-  let cmp_val= function
-  |("2", _) -> 1
-  |("3", _) -> 2
-  |("4", _) -> 3
-  |("5", _) -> 4
-  |("6", _) -> 5
-  |("7", _) -> 6
-  |("8", _) -> 7
-  |("9", _) -> 8
-  |("10", _) -> 9
-  |("J", _) -> 10
-  |("Q", _) -> 11
-  |("K", _) -> 12
-  |("A", _) -> 13
-  |("dd",_) -> 0
-  | _ -> failwith ("Invalid card")
+  let cmp_val = function
+    | "2", _ -> 1
+    | "3", _ -> 2
+    | "4", _ -> 3
+    | "5", _ -> 4
+    | "6", _ -> 5
+    | "7", _ -> 6
+    | "8", _ -> 7
+    | "9", _ -> 8
+    | "10", _ -> 9
+    | "J", _ -> 10
+    | "Q", _ -> 11
+    | "K", _ -> 12
+    | "A", _ -> 13
+    | "dd", _ -> 0
+    | _ -> failwith "Invalid card"
 
-  let cmp c1 c2 = 
+  let cmp c1 c2 =
     match c1 with
     | c when cmp_val c < cmp_val c2 -> -1
     | c when cmp_val c > cmp_val c2 -> 1
     | _ -> 0
 
   let to_string = function
-  |("2","Spades") -> two_s_card
-  |("3","Spades") -> three_s_card
-  |("4","Spades") -> four_s_card
-  |("5","Spades") -> five_s_card
-  |("6","Spades") -> six_s_card
-  |("7","Spades") -> seven_s_card
-  |("8","Spades") -> eight_s_card
-  |("9","Spades") -> nine_s_card
-  |("10","Spades") -> ten_s_card
-  |("J","Spades") -> j_s_card
-  |("Q","Spades") -> q_s_card
-  |("K","Spades") -> k_s_card
-  |("A","Spades") -> a_s_card
-  |("2","Hearts") -> two_h_card
-  |("3","Hearts") -> three_h_card
-  |("4","Hearts") -> four_h_card
-  |("5","Hearts") -> five_h_card
-  |("6","Hearts") -> six_h_card
-  |("7","Hearts") -> seven_h_card
-  |("8","Hearts") -> eight_h_card
-  |("9","Hearts") -> nine_h_card
-  |("10","Hearts") -> ten_h_card
-  |("J","Hearts") -> j_h_card
-  |("Q","Hearts") -> q_h_card
-  |("K","Hearts") -> k_h_card
-  |("A","Hearts") -> a_h_card
-  |("2","Clubs") -> two_c_card
-  |("3","Clubs") -> three_c_card
-  |("4","Clubs") -> four_c_card
-  |("5","Clubs") -> five_c_card
-  |("6","Clubs") -> six_c_card
-  |("7","Clubs") -> seven_c_card
-  |("8","Clubs") -> eight_c_card
-  |("9","Clubs") -> nine_c_card
-  |("10","Clubs") -> ten_c_card
-  |("J","Clubs") -> j_c_card
-  |("Q","Clubs") -> q_c_card
-  |("K","Clubs") -> k_c_card
-  |("A","Clubs") -> a_c_card
-  |("2","Diamonds") -> two_d_card
-  |("3","Diamonds") -> three_d_card
-  |("4","Diamonds") -> four_d_card
-  |("5","Diamonds") -> five_d_card
-  |("6","Diamonds") -> six_d_card
-  |("7","Diamonds") -> seven_d_card
-  |("8","Diamonds") -> eight_d_card
-  |("9","Diamonds") -> nine_d_card
-  |("10","Diamonds") -> ten_d_card
-  |("J","Diamonds") -> j_d_card
-  |("Q","Diamonds") -> q_d_card
-  |("K","Diamonds") -> k_d_card
-  |("A","Diamonds") -> a_d_card
-  | _ -> card_back
-
+    | "2", "Spades" -> two_s_card
+    | "3", "Spades" -> three_s_card
+    | "4", "Spades" -> four_s_card
+    | "5", "Spades" -> five_s_card
+    | "6", "Spades" -> six_s_card
+    | "7", "Spades" -> seven_s_card
+    | "8", "Spades" -> eight_s_card
+    | "9", "Spades" -> nine_s_card
+    | "10", "Spades" -> ten_s_card
+    | "J", "Spades" -> j_s_card
+    | "Q", "Spades" -> q_s_card
+    | "K", "Spades" -> k_s_card
+    | "A", "Spades" -> a_s_card
+    | "2", "Hearts" -> two_h_card
+    | "3", "Hearts" -> three_h_card
+    | "4", "Hearts" -> four_h_card
+    | "5", "Hearts" -> five_h_card
+    | "6", "Hearts" -> six_h_card
+    | "7", "Hearts" -> seven_h_card
+    | "8", "Hearts" -> eight_h_card
+    | "9", "Hearts" -> nine_h_card
+    | "10", "Hearts" -> ten_h_card
+    | "J", "Hearts" -> j_h_card
+    | "Q", "Hearts" -> q_h_card
+    | "K", "Hearts" -> k_h_card
+    | "A", "Hearts" -> a_h_card
+    | "2", "Clubs" -> two_c_card
+    | "3", "Clubs" -> three_c_card
+    | "4", "Clubs" -> four_c_card
+    | "5", "Clubs" -> five_c_card
+    | "6", "Clubs" -> six_c_card
+    | "7", "Clubs" -> seven_c_card
+    | "8", "Clubs" -> eight_c_card
+    | "9", "Clubs" -> nine_c_card
+    | "10", "Clubs" -> ten_c_card
+    | "J", "Clubs" -> j_c_card
+    | "Q", "Clubs" -> q_c_card
+    | "K", "Clubs" -> k_c_card
+    | "A", "Clubs" -> a_c_card
+    | "2", "Diamonds" -> two_d_card
+    | "3", "Diamonds" -> three_d_card
+    | "4", "Diamonds" -> four_d_card
+    | "5", "Diamonds" -> five_d_card
+    | "6", "Diamonds" -> six_d_card
+    | "7", "Diamonds" -> seven_d_card
+    | "8", "Diamonds" -> eight_d_card
+    | "9", "Diamonds" -> nine_d_card
+    | "10", "Diamonds" -> ten_d_card
+    | "J", "Diamonds" -> j_d_card
+    | "Q", "Diamonds" -> q_d_card
+    | "K", "Diamonds" -> k_d_card
+    | "A", "Diamonds" -> a_d_card
+    | _ -> card_back
 end
 
 type card = BJDeck.card
 
 let empty : card list = []
-
 let init_rng = Random.self_init ()
 
 let rec init_deck num_decks =
@@ -184,17 +183,18 @@ let rec init_deck num_decks =
 
 let start_game num_decks =
   init_rng;
-  let d = init_deck num_decks in BJDeck.shuffle d
+  let d = init_deck num_decks in
+  BJDeck.shuffle d
 
-let shuffle deck discard = 
+let shuffle deck discard =
   deck := BJDeck.shuffle (!deck @ !discard);
   discard := empty
 
 let eval h = BJDeck.eval h
 let bust h = if eval h > 21 then true else false
-let blackjack h = (List.length h = 2) && (eval h = 21)
+let blackjack h = List.length h = 2 && eval h = 21
 
-let showdown p d = 
+let showdown p d =
   let pval = eval p in
   let dval = eval d in
   if pval = 21 && dval = 21 && blackjack p && blackjack d then 1
@@ -207,16 +207,12 @@ let showdown p d =
     | d when d = 0 -> 1
     | _ -> 0
 
-let hit h d = 
-  h := !h @ [(BJDeck.draw !d)];
+let hit h d =
+  h := !h @ [ BJDeck.draw !d ];
   d := List.tl !d
-  
+
 let mk_card v s = BJDeck.mk_card v s
-
 let to_string c = BJDeck.to_string c
+let cmp c1 c2 = BJDeck.cmp c1 c2
 
-let cmp c1 c2 = 
-  BJDeck.cmp c1 c2
-
-(*TODO:
-   Card counting*)
+(*TODO: Card counting*)
