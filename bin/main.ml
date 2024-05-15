@@ -125,8 +125,16 @@ let rec bjloop lchand =
   print_newline ();
   print_hand lchand;
   print_newline ();
+  if Blackjack.eval !dhand = 21 then (
+    print_endline "Dealer Blackjack";
+    print_endline "Bet returned";
+    chips := !chips + !bet;
+    reset lchand;
+    reset dhand
+  ) 
+  else 
     (*Input checks*)
-  let s = read_line () in
+  (let s = read_line () in
   if s = "hit" || s = "h" then ((*I should've written this with pattern matching but I didn't thin far ahead enough*)
     Blackjack.hit lchand deck;
     );
@@ -189,7 +197,7 @@ let rec bjloop lchand =
   );
     (*Print statements*)
   print_newline ();
-  bjloop lchand))))))
+  bjloop lchand)))))))
 
   let rec handler (spl_lst : Blackjack.card list ref list ref) =
     let rec play_loop lst =
