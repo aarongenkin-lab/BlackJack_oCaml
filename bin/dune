@@ -1,6 +1,4 @@
 (executable
  (public_name final_proj)
  (name main)
- (libraries final_proj lwt.unix)
- (preprocess
-  (pps lwt_ppx)))
+ (libraries final_proj))
