@@ -1,3 +1,5 @@
+(* @author Saurav Tewari (st782), Nicholas Yap (ny224), Aaron Genkin (amg454)*)
+
 module type Deck = sig
   type card
 

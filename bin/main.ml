@@ -1,3 +1,5 @@
+(* @author Saurav Tewari (st782), Nicholas Yap (ny224), Aaron Genkin (amg454)*)
+
 open Final_proj
 
 (*This is probably the worst OCaml code I have ever written It works but

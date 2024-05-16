@@ -1,0 +1,243 @@
+commit 4b60924df1d4fb976b2d74f4544d2f845ead0678
+Author: Saurav Tewari <st782@cornell.edu>
+Date:   Thu May 16 05:13:22 2024 -0400
+
+    Fixed up main, added more test cases
+
+commit f7f779e4cc47ea1b257e98828b6516e1636cd5ad
+Author: Saurav Tewari <st782@cornell.edu>
+Date:   Thu May 16 04:50:02 2024 -0400
+
+    Changed ascii to csv to fit requirements
+
+commit 332b2d6588e6ae62ed3ad248918532e052965a4f
+Author: Saurav Tewari <st782@cornell.edu>
+Date:   Thu May 16 03:42:52 2024 -0400
+
+    Fixed optimal strategy again, changed blackjack ml and mli accordingly
+
+commit 19127199e780dc5a65d2f95bbb0f83adb5bf1349
+Author: Saurav Tewari <st782@cornell.edu>
+Date:   Thu May 16 03:21:11 2024 -0400
+
+    Added ms3 gallery entry
+
+commit 9b3cd24963a4d67d81df6d643e67d1ad44dbd9b7
+Author: Saurav Tewari <st782@cornell.edu>
+Date:   Thu May 16 03:19:24 2024 -0400
+
+    Improved quality and scope of tests greatly
+
+commit 2d5c98e0dd4f2116865c4c7e2ba8e03567c52671
+Author: Saurav Tewari <st782@cornell.edu>
+Date:   Thu May 16 03:15:07 2024 -0400
+
+    fixed perfect strategy percent calculation
+
+commit f4d276e8943d24ba863030963bacc34155c0ab28
+Author: Aaron Genkin <amg454@cornell.edu>
+Date:   Thu May 16 03:04:58 2024 -0400
+
+    Perfect Strategy working
+
+commit e65f2b11209ab52f1b1f45dce3deb86a1640e830
+Author: Aaron Genkin <amg454@cornell.edu>
+Date:   Wed May 15 22:00:47 2024 -0400
+
+    implemented BlackJack Perfect strategy function
+
+commit 660a6185ccec78c33f719ce436dcfe07980044c9
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Wed May 15 13:27:21 2024 -0400
+
+    Added card counting
+
+commit 2f3870a886d71f35ded1b9f9705e2a2097f985f0
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Wed May 15 13:03:06 2024 -0400
+
+    Ran ocamlformat
+
+commit 1f52afbd9641cf71bf1f31740c592aa13a213ad6
+Author: Aaron Genkin <amg454@cornell.edu>
+Date:   Wed May 15 12:53:08 2024 -0400
+
+    handle when dealer has BJ, showdown tests
+
+commit 309093c31c3790690bdaca9e8cf5d0654c2f0d47
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Wed May 15 12:39:56 2024 -0400
+
+    Check for dealer natural blackjack
+
+commit 86d56fbefab766439c18d3981acef37503392762
+Author: Aaron Genkin <amg454@cornell.edu>
+Date:   Wed May 15 12:12:56 2024 -0400
+
+    fixed showdown, added tests
+
+commit f67d2ef8bc7b25ac2d0f2fe996a695fe3339392d
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Wed May 15 11:53:34 2024 -0400
+
+    Revert "Added A7 code"
+    
+    This reverts commit 614197340f91344a58a00e52ccf9082492ff2393.
+
+commit 614197340f91344a58a00e52ccf9082492ff2393
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Mon May 13 11:41:38 2024 -0400
+
+    Added A7 code
+
+commit 98857cc3e32410a5da48e98939b8d3ea1393a59f
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Sat May 11 21:33:42 2024 -0400
+
+    Implemented ASCII art
+
+commit d637c520d8ec96b522fb90428d5f214da9819a76
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Fri May 10 14:00:26 2024 -0400
+
+    Implemented doubling down
+
+commit 1ea44a0aac5f99cac96b678ef3e0c622835ab9df
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Fri May 10 13:25:22 2024 -0400
+
+    Implemented splitting
+
+commit 6cb6d72c44a0db35d9a6095e48e3e39e8670fa33
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Thu May 9 17:12:56 2024 -0400
+
+    Refactored bjloop
+    
+    bjloop and helper functions now take lchand as an argument
+
+commit 1bd5a4e94d1986b0555d38a99e307552a74244ba
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Thu May 9 16:10:18 2024 -0400
+
+    Implemented doubling down
+
+commit 38b903c75aa2e9eaf0793378df66618d210045ab
+Author: Aaron Genkin <amg454@cornell.edu>
+Date:   Thu May 9 17:15:20 2024 -0400
+
+    ascii file
+
+commit 6f90590c4435b6cf167ee642a5726ae97974230a
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Thu May 9 15:50:25 2024 -0400
+
+    Implemented simple betting
+    
+    Still need to implement doubling down, splitting, and insurance
+
+commit 4123254335cb7eb60ab839389d3c7c83475788fe
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Thu May 9 15:08:16 2024 -0400
+
+    Implemented Dealer AI
+
+commit 8700d00d67ded3d2408317cec4ab998be541eabd
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Thu May 9 14:17:51 2024 -0400
+
+    Implemented starting hand
+    
+    Draw two cards at the beginning of every round
+    Refactored printing the hand
+    Changed some formatting of print statements
+
+commit 028c0cca898f7295a43bcce2f094b8804e0e5015
+Author: amg454 <amg454@cornell.edu>
+Date:   Thu May 9 14:16:41 2024 -0400
+
+    Update README.md
+
+commit 8ac31cecf63cb9b4704a6d966ab210fb670aa1d6
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Thu May 9 14:02:15 2024 -0400
+
+    Fixed eval
+    
+    eval now properly reduces aces when the hand would go over 21
+    Also added some test cases
+
+commit cb1803c141655b2c80839475a94307878a192be4
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Sun Apr 14 21:25:34 2024 -0400
+
+    Implemented hands, Code cleanup
+    
+    - removed deck.ml and deck.mli since it was literally just a signature
+    - refactored blackjack.ml hit and shuffle functions to take refs to better seperate frontend v backend
+    - Implemented logic to check for busts
+    - Implemented logic to shuffle after getting half-way through the deck
+
+commit 5b2097713cb2bd340ee281581423aa4ea170a150
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Tue Apr 9 23:42:29 2024 -0400
+
+    Fixed RNG
+    
+    -Random properly initializes at the start of the game
+    -Added the ability to manually shuffle the deck (should be removed later)
+
+commit abafed110e339417853f7012a1c97f41c823a8f5
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Mon Apr 8 19:54:55 2024 -0400
+
+    Fixed drawing
+    
+    -Drawn cards are now properly removed from the deck
+    -Drawn cards are put in a discard pile
+
+commit ee0e940b4f25c6d070ab91fb47c7b2cbaccc32be
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Mon Apr 8 18:40:00 2024 -0400
+
+    Added deck
+    
+    -added deck.ml and deck.mli
+    -added blackjack.ml and blackjack.mli
+    -decks still seem bugy but the basic functions work
+
+commit 16dc72a16fd32a01b6d1ddff05c3f387c8b7dfbd
+Author: Nicholas Yap <ny224@cornell.edu>
+Date:   Mon Apr 8 17:26:25 2024 -0400
+
+    Init commit
+
+commit 598dc1598855db0c6401ea4c6f166663c0a0d08d
+Author: amg454 <amg454@cornell.edu>
+Date:   Thu Mar 14 23:07:04 2024 -0400
+
+    Update README.md
+
+commit 235da545a2c91338d21973a81e1c8edf17aaedbc
+Author: dsa72 <16612+dsa72@users.noreply.github.coecis.cornell.edu>
+Date:   Thu Mar 14 22:06:57 2024 -0400
+
+    Update README.md
+
+commit 9c1ecd918d7977a02afe525099828b141e7c9f91
+Author: ny224 <ny224@cornell.edu>
+Date:   Thu Mar 14 17:05:21 2024 -0400
+
+    Added name and netid
+
+commit 883f306f31a69f76f7f4a18d2fabe6f0c9dbacc3
+Author: st782 <st782@cornell.edu>
+Date:   Thu Mar 14 10:51:02 2024 -0400
+
+    Added Saurav's name and NetID to README
+
+commit b6639a54d5c12566d0644218285751a224013610
+Author: st782 <st782@cornell.edu>
+Date:   Thu Mar 14 10:47:55 2024 -0400
+
+    Initial commit
