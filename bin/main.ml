@@ -1,11 +1,11 @@
 open Final_proj
 
-(*This is probably the worst OCaml code I have ever written It works but
-  modifying it will be hell It was mostly caused by a lack of thought and
-  foresight early on which led to an over-reliance on imperative features and
-  poor coding practice The lesson is don't be lazy, the poor choices you make
-  now WILL compound into mostrosities like the spaghetti below Thankfully this
-  code can be abstracted and no one will ever have to look at it again*)
+(* This is probably the worst OCaml code I have ever written. It works but
+   modifying it will be hell. It was mostly caused by a lack of thought and
+   foresight early on which led to an over-reliance on imperative features and
+   poor coding practice. The lesson is don't be lazy; the poor choices you make
+   now WILL compound into monstrosities like the spaghetti below. Thankfully
+   this code can be abstracted and no one will ever have to look at it again. *)
 let num_decks = try int_of_string Sys.argv.(1) with _ -> 6
 
 let deck =
@@ -40,7 +40,6 @@ let right_actions = ref 0
 let total_actions = ref 0
 let correct_move = ref ""
 let current_turn_acc = ref 0
-let current_acc_pct = ref ""
 
 let print_hand lchand =
   if Blackjack.eval !lchand = 0 then ()
@@ -118,7 +117,7 @@ let close_round lchand =
        print_endline
          ("According to BJ Perfect Strategy, the correct move was to "
         ^ !correct_move);
-       print_endline ("Your Current Overall Accuracy is " ^ !current_acc_pct);
+       print_endline "";
 
        chips := !chips + (!bet * 2 * !m))
      else
@@ -129,7 +128,7 @@ let close_round lchand =
        print_endline
          ("According to BJ Perfect Strategy, the correct move was to "
         ^ !correct_move);
-       print_endline ("Your Current Overall Accuracy is " ^ !current_acc_pct);
+       print_endline "";
        chips := !chips + (!bet * mult * !m));
     print_newline ();
     update_count !lchand;
@@ -168,70 +167,71 @@ let rec bjloop lchand =
         print_endline !correct_move;
         current_turn_acc := Blackjack.accuracy s !correct_move;
         right_actions := !right_actions + !current_turn_acc;
-        current_acc_pct := Blackjack.accuracy_pct !right_actions !total_actions);
-      if s = "count" || s = "c" then
-        print_endline ("Current count: " ^ string_of_int !count)
-      else if s = "hit" || s = "h" then
-        (* I should've written this with pattern matching but I didn't think far
-           ahead enough *)
-        Blackjack.hit lchand deck
-      else if s = "stand" || s = "s" then ( (* close this hand *) )
-      else if s = "surrender" || s = "ff" then
-        if List.length !lchand > 2 then (
-          print_endline "You have already hit";
-          bjloop lchand)
-        else (
-          chips := !chips + (!bet / 2);
-          lchand := [])
-      else if s = "double down" || s = "dd" then
-        if !chips < !bet then print_endline "You don't have enough chips"
-        else if List.length !lchand > 2 then (
-          print_endline "You have already hit";
-          bjloop lchand)
-        else (
-          chips := !chips - !bet;
-          Blackjack.hit lchand deck;
-          print_hand lchand;
-          lchand := [ Blackjack.mk_card "dd" "" ] @ !lchand (*💀💀💀*))
-      else if s = "split" || s = "st" then (
-        if
-          List.length !lchand = 2
-          && Blackjack.cmp (List.hd !lchand) (List.hd (List.tl !lchand)) = 0
-        then (
-          if !chips < !bet then
-            print_endline "You do not have enough chips to split"
-          else
-            let c = [ List.hd (List.tl !lchand) ] in
-            lchand := [ List.hd !lchand ];
-            let spl_lst = [ ref c ] in
-            Blackjack.hit lchand deck;
-            chips := !chips - !bet;
-            let rec itlst = function
-              | h :: t ->
-                  if List.length !h < 2 then Blackjack.hit h deck;
-                  bjloop h;
-                  splits_lst := !splits_lst @ [ h ];
-                  itlst t
-              | _ -> ()
-            in
-            itlst spl_lst)
-        else print_endline "Cannot split this hand";
-        bjloop lchand)
-      else if (*Game state checks*)
-              Blackjack.bust !lchand then (
-        print_hand lchand;
-        print_endline "BUSTED";
-        update_count !lchand;
-        reset lchand)
-      else (
-        (*close this hand*)
-        if List.length !deck < num_decks * 26 && List.length !lchand = 0 then (
-          print_endline "\n...Shuffling...";
-          Blackjack.shuffle deck discard);
 
-        (*Print statements*)
-        print_newline ();
-        bjloop lchand))
+        print_endline "";
+        if s = "count" || s = "c" then
+          print_endline ("Current count: " ^ string_of_int !count)
+        else if s = "hit" || s = "h" then
+          (* I should've written this with pattern matching but I didn't think
+             far ahead enough *)
+          Blackjack.hit lchand deck
+        else if s = "stand" || s = "s" then ( (* close this hand *) )
+        else if s = "surrender" || s = "ff" then
+          if List.length !lchand > 2 then (
+            print_endline "You have already hit";
+            bjloop lchand)
+          else (
+            chips := !chips + (!bet / 2);
+            lchand := [])
+        else if s = "double down" || s = "dd" then
+          if !chips < !bet then print_endline "You don't have enough chips"
+          else if List.length !lchand > 2 then (
+            print_endline "You have already hit";
+            bjloop lchand)
+          else (
+            chips := !chips - !bet;
+            Blackjack.hit lchand deck;
+            print_hand lchand;
+            lchand := [ Blackjack.mk_card "dd" "" ] @ !lchand (*💀💀💀*))
+        else if s = "split" || s = "st" then (
+          if
+            List.length !lchand = 2
+            && Blackjack.cmp (List.hd !lchand) (List.hd (List.tl !lchand)) = 0
+          then (
+            if !chips < !bet then
+              print_endline "You do not have enough chips to split"
+            else
+              let c = [ List.hd (List.tl !lchand) ] in
+              lchand := [ List.hd !lchand ];
+              let spl_lst = [ ref c ] in
+              Blackjack.hit lchand deck;
+              chips := !chips - !bet;
+              let rec itlst = function
+                | h :: t ->
+                    if List.length !h < 2 then Blackjack.hit h deck;
+                    bjloop h;
+                    splits_lst := !splits_lst @ [ h ];
+                    itlst t
+                | _ -> ()
+              in
+              itlst spl_lst)
+          else print_endline "Cannot split this hand";
+          bjloop lchand)
+        else if (*Game state checks*)
+                Blackjack.bust !lchand then (
+          print_hand lchand;
+          print_endline "BUSTED";
+          update_count !lchand;
+          reset lchand)
+        else (
+          (*close this hand*)
+          if List.length !deck < num_decks * 26 && List.length !lchand = 0 then (
+            print_endline "\n...Shuffling...";
+            Blackjack.shuffle deck discard);
+
+          (*Print statements*)
+          print_newline ();
+          bjloop lchand)))
 
 let rec handler (spl_lst : Blackjack.card list ref list ref) =
   let rec play_loop lst =
