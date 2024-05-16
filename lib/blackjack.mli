@@ -32,3 +32,6 @@ val to_string : card -> string
 
 val cmp : card -> card -> int
 (**[cmp c1 c2] is the comparator function and compares the ranks of [c1] and [c2]*)
+
+val correct_action : card list -> card list -> string
+(**[correct_action p d] returns what the BlackJack perfect strategy action is when dealers hand is [d] and player hand is [p]*)

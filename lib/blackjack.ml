@@ -21,6 +21,9 @@ module type Deck = sig
 
   val to_string : card -> string
   (** [to_string c] returns returns [c] as a string in the format "Rank of Suit"*)
+
+  val correct_action : card list -> card list -> string
+  (**[correct_action p d] returns what the BlackJack perfect strategy action is when dealers hand is [d] and player hand is [p]*)
 end
 
 module BJDeck : Deck = struct
@@ -169,6 +172,73 @@ module BJDeck : Deck = struct
     | "K", "Diamonds" -> k_d_card
     | "A", "Diamonds" -> a_d_card
     | _ -> card_back
+
+  let soft_eval h = 
+    let aces = ace_cnt 0 h in
+    let v = eval_helper 0 h in
+    v - 10*aces
+
+  let hard dv = function
+    | 17 -> "stand"
+    | 18 -> "stand"
+    | 19 -> "stand"
+    | 20 -> "stand"
+    | 21 -> "stand"
+    | 16 -> if dv < 7 then "stand" else if dv > 8 then "surrender" else "hit"
+    | 15 -> if dv < 7 then "stand" else if dv = 10 then "surrender" else "hit"
+    | 14 -> if dv < 7 then "stand" else "hit"
+    | 13 -> if dv < 7 then "stand" else "hit"
+    | 12 -> if dv = 4 || dv = 5 || dv = 6 then "stand" else "hit"
+    | 11 -> "dd"
+    | 10 -> if dv = 10 || dv = 11 then "hit" else "dd"
+    | 9 -> if dv = 3 || dv = 4 || dv = 5 || dv = 6 then "dd" else "hit"
+    | _ -> "hit"  (* Default case for other values *)
+
+
+  let pairs dv = function
+    | 11 -> "split"
+    | 10 -> "stand"
+    | 9 -> if dv = 7 || dv = 10 || dv = 11 then "stand" else "split"
+    | 8 -> "split"
+    | 7 -> if dv < 8 then "split" else hard dv 14
+    | 6 -> if dv < 7 then "split" else hard dv 12
+    | 5 -> hard dv 10
+    | 4 -> if dv = 5 || dv = 6 then "split" else hard dv 8
+    | 3 -> if dv < 8 then "split" else hard dv 6
+    | 2 -> if dv < 8 then "split" else hard dv 4
+    | _ -> "split"  (* Default case for other values *)
+
+
+  let soft dv = function
+    | 21 -> "stand"
+    | 20 -> "stand"
+    | 19 -> if dv = 6 then "dd" else "stand"
+    | 18 -> if dv = 7 || dv = 8 then "stand" else if dv < 7 then "dd" else "hit"
+    | 17 -> if dv > 2 && dv < 7 then "dd" else "hit"
+    | 16 -> if dv > 3 && dv < 7 then "dd" else "hit"
+    | 15 -> if dv > 3 && dv < 7 then "dd" else "hit"
+    | 14 -> if dv > 4 && dv < 7 then "dd" else "hit"
+    | 13 -> if dv > 4 && dv < 7 then "dd" else "hit"
+    | _ -> "hit"
+
+  let is_pair = function
+    | first :: second :: [] -> eval_card first = eval_card second
+    | _ -> false
+
+  let is_hard pv p = 
+    pv = soft_eval p
+
+  let correct_action p d = 
+    let pv = eval p in
+    let dv = eval d in
+    let output = 
+    if is_pair p then pairs dv (pv/2)
+    else if is_hard pv p then hard dv pv
+    else soft dv pv in
+
+    match output with
+    | "dd" -> if List.length p <> 2 then "hit" else "dd"
+    | _ -> output
 end
 
 type card = BJDeck.card
@@ -215,4 +285,5 @@ let mk_card v s = BJDeck.mk_card v s
 let to_string c = BJDeck.to_string c
 let cmp c1 c2 = BJDeck.cmp c1 c2
 
+let correct_action = BJDeck.correct_action
 (*TODO: Card counting*)
