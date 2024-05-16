@@ -208,6 +208,7 @@ module BJDeck : Deck = struct
     in
 
     match output with
+    | "surrender" -> if List.length p = 2 then "surrender" else "hit"
     | "dd" -> if List.length p <> 2 then "hit" else "dd"
     | _ -> output
 

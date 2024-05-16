@@ -1,0 +1,7 @@
+To install csv: opam install csv
+
+Run the game: dune exec bin/main.exe
+
+Adding parameters:
+Add 1 parameter dune exec bin/main.exe <param1> where param1 is the deck size. You can specify the deck size the game starts with.
+Add another parameter dune exec bin/main.exe <param1> <param2> where param 2 is the betting pool you start with. 
