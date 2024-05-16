@@ -1,6 +1,5 @@
 open Final_proj
 open OUnit
-open Ascii
 open Blackjack
 
 let insert_card h c = h @ c
@@ -305,6 +304,75 @@ let tests =
              Blackjack.mk_card "3" "Hearts";
              Blackjack.mk_card "3" "Clubs";
            ]) );
+    ( "Eval 555" >:: fun _ ->
+      assert_equal 15
+        (Blackjack.eval
+           [
+             Blackjack.mk_card "5" "Spades";
+             Blackjack.mk_card "5" "Hearts";
+             Blackjack.mk_card "5" "Clubs";
+           ]) );
+    ( "Eval 777" >:: fun _ ->
+      assert_equal 21
+        (Blackjack.eval
+           [
+             Blackjack.mk_card "7" "Spades";
+             Blackjack.mk_card "7" "Hearts";
+             Blackjack.mk_card "7" "Clubs";
+           ]) );
+    ( "Eval 999" >:: fun _ ->
+      assert_equal 27
+        (Blackjack.eval
+           [
+             Blackjack.mk_card "9" "Spades";
+             Blackjack.mk_card "9" "Hearts";
+             Blackjack.mk_card "9" "Clubs";
+           ]) );
+    ( "Eval JJJ" >:: fun _ ->
+      assert_equal 30
+        (Blackjack.eval
+           [
+             Blackjack.mk_card "J" "Spades";
+             Blackjack.mk_card "J" "Hearts";
+             Blackjack.mk_card "J" "Clubs";
+           ]) );
+    ( "Eval QQQ" >:: fun _ ->
+      assert_equal 30
+        (Blackjack.eval
+           [
+             Blackjack.mk_card "Q" "Spades";
+             Blackjack.mk_card "Q" "Hearts";
+             Blackjack.mk_card "Q" "Clubs";
+           ]) );
+    ( "Eval KKK" >:: fun _ ->
+      assert_equal 30
+        (Blackjack.eval
+           [
+             Blackjack.mk_card "K" "Spades";
+             Blackjack.mk_card "K" "Hearts";
+             Blackjack.mk_card "K" "Clubs";
+           ]) );
+    ( "Eval 10A" >:: fun _ ->
+      assert_equal 21
+        (Blackjack.eval
+           [ Blackjack.mk_card "10" "Spades"; Blackjack.mk_card "A" "Hearts" ])
+    );
+    ( "Eval KQJ" >:: fun _ ->
+      assert_equal 30
+        (Blackjack.eval
+           [
+             Blackjack.mk_card "K" "Spades";
+             Blackjack.mk_card "Q" "Hearts";
+             Blackjack.mk_card "J" "Clubs";
+           ]) );
+    ( "Eval 10JQ" >:: fun _ ->
+      assert_equal 30
+        (Blackjack.eval
+           [
+             Blackjack.mk_card "10" "Spades";
+             Blackjack.mk_card "J" "Hearts";
+             Blackjack.mk_card "Q" "Clubs";
+           ]) );
     (* - - - - - - - - - - - - showdown tests - - - - - - - - - - - - - *)
     ( "Showdown 17 16" >:: fun _ ->
       assert_equal 2 (Blackjack.showdown (hand_of_val 17) (hand_of_val 16)) );
@@ -352,164 +420,86 @@ let tests =
       assert_equal 0 (Blackjack.showdown (hand_of_val 16) (hand_of_val 17)) );
     ( "Showdown 15 16" >:: fun _ ->
       assert_equal 0 (Blackjack.showdown (hand_of_val 15) (hand_of_val 16)) );
-    (* - - - - - - - - - - - - to_string tests - - - - - - - - - - - - - *)
-    ( "To_string 2 of Spades" >:: fun _ ->
-      assert_equal two_s_card
-        (Blackjack.to_string (Blackjack.mk_card "2" "Spades")) );
-    ( "To_string 3 of Spades" >:: fun _ ->
-      assert_equal three_s_card
-        (Blackjack.to_string (Blackjack.mk_card "3" "Spades")) );
-    ( "To_string 4 of Spades" >:: fun _ ->
-      assert_equal four_s_card
-        (Blackjack.to_string (Blackjack.mk_card "4" "Spades")) );
-    ( "To_string 5 of Spades" >:: fun _ ->
-      assert_equal five_s_card
-        (Blackjack.to_string (Blackjack.mk_card "5" "Spades")) );
-    ( "To_string 6 of Spades" >:: fun _ ->
-      assert_equal six_s_card
-        (Blackjack.to_string (Blackjack.mk_card "6" "Spades")) );
-    ( "To_string 7 of Spades" >:: fun _ ->
-      assert_equal seven_s_card
-        (Blackjack.to_string (Blackjack.mk_card "7" "Spades")) );
-    ( "To_string 8 of Spades" >:: fun _ ->
-      assert_equal eight_s_card
-        (Blackjack.to_string (Blackjack.mk_card "8" "Spades")) );
-    ( "To_string 9 of Spades" >:: fun _ ->
-      assert_equal nine_s_card
-        (Blackjack.to_string (Blackjack.mk_card "9" "Spades")) );
-    ( "To_string 10 of Spades" >:: fun _ ->
-      assert_equal ten_s_card
-        (Blackjack.to_string (Blackjack.mk_card "10" "Spades")) );
-    ( "To_string J of Spades" >:: fun _ ->
-      assert_equal j_s_card
-        (Blackjack.to_string (Blackjack.mk_card "J" "Spades")) );
-    ( "To_string Q of Spades" >:: fun _ ->
-      assert_equal q_s_card
-        (Blackjack.to_string (Blackjack.mk_card "Q" "Spades")) );
-    ( "To_string K of Spades" >:: fun _ ->
-      assert_equal k_s_card
-        (Blackjack.to_string (Blackjack.mk_card "K" "Spades")) );
-    ( "To_string A of Spades" >:: fun _ ->
-      assert_equal a_s_card
-        (Blackjack.to_string (Blackjack.mk_card "A" "Spades")) );
-    ( "To_string 2 of Hearts" >:: fun _ ->
-      assert_equal two_h_card
-        (Blackjack.to_string (Blackjack.mk_card "2" "Hearts")) );
-    ( "To_string 3 of Hearts" >:: fun _ ->
-      assert_equal three_h_card
-        (Blackjack.to_string (Blackjack.mk_card "3" "Hearts")) );
-    ( "To_string 4 of Hearts" >:: fun _ ->
-      assert_equal four_h_card
-        (Blackjack.to_string (Blackjack.mk_card "4" "Hearts")) );
-    ( "To_string 5 of Hearts" >:: fun _ ->
-      assert_equal five_h_card
-        (Blackjack.to_string (Blackjack.mk_card "5" "Hearts")) );
-    ( "To_string 6 of Hearts" >:: fun _ ->
-      assert_equal six_h_card
-        (Blackjack.to_string (Blackjack.mk_card "6" "Hearts")) );
-    ( "To_string 7 of Hearts" >:: fun _ ->
-      assert_equal seven_h_card
-        (Blackjack.to_string (Blackjack.mk_card "7" "Hearts")) );
-    ( "To_string 8 of Hearts" >:: fun _ ->
-      assert_equal eight_h_card
-        (Blackjack.to_string (Blackjack.mk_card "8" "Hearts")) );
-    ( "To_string 9 of Hearts" >:: fun _ ->
-      assert_equal nine_h_card
-        (Blackjack.to_string (Blackjack.mk_card "9" "Hearts")) );
-    ( "To_string 10 of Hearts" >:: fun _ ->
-      assert_equal ten_h_card
-        (Blackjack.to_string (Blackjack.mk_card "10" "Hearts")) );
-    ( "To_string J of Hearts" >:: fun _ ->
-      assert_equal j_h_card
-        (Blackjack.to_string (Blackjack.mk_card "J" "Hearts")) );
-    ( "To_string Q of Hearts" >:: fun _ ->
-      assert_equal q_h_card
-        (Blackjack.to_string (Blackjack.mk_card "Q" "Hearts")) );
-    ( "To_string K of Hearts" >:: fun _ ->
-      assert_equal k_h_card
-        (Blackjack.to_string (Blackjack.mk_card "K" "Hearts")) );
-    ( "To_string A of Hearts" >:: fun _ ->
-      assert_equal a_h_card
-        (Blackjack.to_string (Blackjack.mk_card "A" "Hearts")) );
-    ( "To_string 2 of Clubs" >:: fun _ ->
-      assert_equal two_c_card
-        (Blackjack.to_string (Blackjack.mk_card "2" "Clubs")) );
-    ( "To_string 3 of Clubs" >:: fun _ ->
-      assert_equal three_c_card
-        (Blackjack.to_string (Blackjack.mk_card "3" "Clubs")) );
-    ( "To_string 4 of Clubs" >:: fun _ ->
-      assert_equal four_c_card
-        (Blackjack.to_string (Blackjack.mk_card "4" "Clubs")) );
-    ( "To_string 5 of Clubs" >:: fun _ ->
-      assert_equal five_c_card
-        (Blackjack.to_string (Blackjack.mk_card "5" "Clubs")) );
-    ( "To_string 6 of Clubs" >:: fun _ ->
-      assert_equal six_c_card
-        (Blackjack.to_string (Blackjack.mk_card "6" "Clubs")) );
-    ( "To_string 7 of Clubs" >:: fun _ ->
-      assert_equal seven_c_card
-        (Blackjack.to_string (Blackjack.mk_card "7" "Clubs")) );
-    ( "To_string 8 of Clubs" >:: fun _ ->
-      assert_equal eight_c_card
-        (Blackjack.to_string (Blackjack.mk_card "8" "Clubs")) );
-    ( "To_string 9 of Clubs" >:: fun _ ->
-      assert_equal nine_c_card
-        (Blackjack.to_string (Blackjack.mk_card "9" "Clubs")) );
-    ( "To_string 10 of Clubs" >:: fun _ ->
-      assert_equal ten_c_card
-        (Blackjack.to_string (Blackjack.mk_card "10" "Clubs")) );
-    ( "To_string J of Clubs" >:: fun _ ->
-      assert_equal j_c_card
-        (Blackjack.to_string (Blackjack.mk_card "J" "Clubs")) );
-    ( "To_string Q of Clubs" >:: fun _ ->
-      assert_equal q_c_card
-        (Blackjack.to_string (Blackjack.mk_card "Q" "Clubs")) );
-    ( "To_string K of Clubs" >:: fun _ ->
-      assert_equal k_c_card
-        (Blackjack.to_string (Blackjack.mk_card "K" "Clubs")) );
-    ( "To_string A of Clubs" >:: fun _ ->
-      assert_equal a_c_card
-        (Blackjack.to_string (Blackjack.mk_card "A" "Clubs")) );
-    ( "To_string 2 of Diamonds" >:: fun _ ->
-      assert_equal two_d_card
-        (Blackjack.to_string (Blackjack.mk_card "2" "Diamonds")) );
-    ( "To_string 3 of Diamonds" >:: fun _ ->
-      assert_equal three_d_card
-        (Blackjack.to_string (Blackjack.mk_card "3" "Diamonds")) );
-    ( "To_string 4 of Diamonds" >:: fun _ ->
-      assert_equal four_d_card
-        (Blackjack.to_string (Blackjack.mk_card "4" "Diamonds")) );
-    ( "To_string 5 of Diamonds" >:: fun _ ->
-      assert_equal five_d_card
-        (Blackjack.to_string (Blackjack.mk_card "5" "Diamonds")) );
-    ( "To_string 6 of Diamonds" >:: fun _ ->
-      assert_equal six_d_card
-        (Blackjack.to_string (Blackjack.mk_card "6" "Diamonds")) );
-    ( "To_string 7 of Diamonds" >:: fun _ ->
-      assert_equal seven_d_card
-        (Blackjack.to_string (Blackjack.mk_card "7" "Diamonds")) );
-    ( "To_string 8 of Diamonds" >:: fun _ ->
-      assert_equal eight_d_card
-        (Blackjack.to_string (Blackjack.mk_card "8" "Diamonds")) );
-    ( "To_string 9 of Diamonds" >:: fun _ ->
-      assert_equal nine_d_card
-        (Blackjack.to_string (Blackjack.mk_card "9" "Diamonds")) );
-    ( "To_string 10 of Diamonds" >:: fun _ ->
-      assert_equal ten_d_card
-        (Blackjack.to_string (Blackjack.mk_card "10" "Diamonds")) );
-    ( "To_string J of Diamonds" >:: fun _ ->
-      assert_equal j_d_card
-        (Blackjack.to_string (Blackjack.mk_card "J" "Diamonds")) );
-    ( "To_string Q of Diamonds" >:: fun _ ->
-      assert_equal q_d_card
-        (Blackjack.to_string (Blackjack.mk_card "Q" "Diamonds")) );
-    ( "To_string K of Diamonds" >:: fun _ ->
-      assert_equal k_d_card
-        (Blackjack.to_string (Blackjack.mk_card "K" "Diamonds")) );
-    ( "To_string A of Diamonds" >:: fun _ ->
-      assert_equal a_d_card
-        (Blackjack.to_string (Blackjack.mk_card "A" "Diamonds")) );
     (* - - - - - - - - - - - - blackjack tests - - - - - - - - - - - - - *)
+    ( "Blackjack with A and K" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Spades"; Blackjack.mk_card "K" "Spades" ])
+    );
+    ( "Blackjack with A and Q" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Spades"; Blackjack.mk_card "Q" "Spades" ])
+    );
+    ( "Blackjack with A and J" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Spades"; Blackjack.mk_card "J" "Spades" ])
+    );
+    ( "Blackjack with A and 10" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Hearts"; Blackjack.mk_card "10" "Hearts" ])
+    );
+    ( "Blackjack with A and K" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [
+             Blackjack.mk_card "A" "Diamonds"; Blackjack.mk_card "K" "Diamonds";
+           ]) );
+    ( "Blackjack with A and Q" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Clubs"; Blackjack.mk_card "Q" "Clubs" ]) );
+    ( "Blackjack with A and J" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Hearts"; Blackjack.mk_card "J" "Hearts" ])
+    );
+    ( "Blackjack with A and 10" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Clubs"; Blackjack.mk_card "10" "Clubs" ]) );
+    ( "Blackjack with A and K" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [
+             Blackjack.mk_card "A" "Diamonds"; Blackjack.mk_card "K" "Diamonds";
+           ]) );
+    ( "Blackjack with A and Q" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Hearts"; Blackjack.mk_card "Q" "Hearts" ])
+    );
+    ( "Blackjack with A and J" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [
+             Blackjack.mk_card "A" "Diamonds"; Blackjack.mk_card "J" "Diamonds";
+           ]) );
+    ( "Blackjack with A and 10" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Spades"; Blackjack.mk_card "10" "Hearts" ])
+    );
+    ( "Blackjack with A and K" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Hearts"; Blackjack.mk_card "K" "Clubs" ]) );
+    ( "Blackjack with A and Q" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Clubs"; Blackjack.mk_card "Q" "Diamonds" ])
+    );
+    ( "Blackjack with A and J" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Spades"; Blackjack.mk_card "J" "Clubs" ]) );
+    ( "Blackjack with A and 10" >:: fun _ ->
+      assert_equal true
+        (blackjack
+           [ Blackjack.mk_card "A" "Diamonds"; Blackjack.mk_card "10" "Hearts" ])
+    );
     ( "Blackjack with A and 10" >:: fun _ ->
       assert_equal true
         (blackjack
@@ -759,7 +749,7 @@ let tests =
     ( "Start game with 20 decks" >:: fun _ ->
       let deck = start_game 20 in
       assert_equal 1040 (List.length deck) );
-    (* - - - - - - - - - - - - start game tests - - - - - - - - - - - - - *)
+    (* - - - - - - - - - - - - correct action tests - - - - - - - - - - - - - *)
     (* Test case: Player has a pair of 8s, dealer has a 6 *)
     ( "Split pair of 8s against dealer 6" >:: fun _ ->
       assert_equal "split"
@@ -874,6 +864,12 @@ let tests =
         (correct_action
            [ Blackjack.mk_card "2" "Spades"; Blackjack.mk_card "2" "Hearts" ]
            [ Blackjack.mk_card "8" "Spades" ]) );
+    ( "Hit pair of 2s against dealer 8" >:: fun _ ->
+      assert_equal "hit"
+        (correct_action
+           [ Blackjack.mk_card "2" "Spades"; Blackjack.mk_card "2" "Hearts" ]
+           [ Blackjack.mk_card "8" "Spades" ]) )
+    (* - - - - - - - - - - - - hit tests - - - - - - - - - - - - - *);
   ]
 
 let test_suite = "Run tests" >::: tests

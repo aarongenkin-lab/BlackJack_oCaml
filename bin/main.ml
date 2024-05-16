@@ -50,7 +50,7 @@ let print_card str =
         && str.[index + 1] = 'n'
       then (
         print_char '\n';
-        print_chars str (index + 2) (* Skip '\n' *))
+        print_chars str (index + 2))
       else (
         print_char str.[index];
         print_chars str (index + 1))
