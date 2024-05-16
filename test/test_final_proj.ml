@@ -759,6 +759,121 @@ let tests =
     ( "Start game with 20 decks" >:: fun _ ->
       let deck = start_game 20 in
       assert_equal 1040 (List.length deck) );
+    (* - - - - - - - - - - - - start game tests - - - - - - - - - - - - - *)
+    (* Test case: Player has a pair of 8s, dealer has a 6 *)
+    ( "Split pair of 8s against dealer 6" >:: fun _ ->
+      assert_equal "split"
+        (correct_action
+           [ Blackjack.mk_card "8" "Spades"; Blackjack.mk_card "8" "Hearts" ]
+           [ Blackjack.mk_card "6" "Spades" ]) );
+    (* Test case: Player has a pair of 5s, dealer has a 10 *)
+    ( "Double down pair of 5s against dealer 10" >:: fun _ ->
+      assert_equal "hit"
+        (correct_action
+           [ Blackjack.mk_card "5" "Spades"; Blackjack.mk_card "5" "Hearts" ]
+           [ Blackjack.mk_card "10" "Spades" ]) );
+    (* Test case: Player has a pair of 5s, dealer has a 5 *)
+    ( "Double down pair of 5s against dealer 5" >:: fun _ ->
+      assert_equal "dd"
+        (correct_action
+           [ Blackjack.mk_card "5" "Spades"; Blackjack.mk_card "5" "Hearts" ]
+           [ Blackjack.mk_card "5" "Spades" ]) );
+    (* Test case: Player has 11, dealer has 10 *)
+    ( "Double down 11 against dealer 10" >:: fun _ ->
+      assert_equal "dd"
+        (correct_action
+           [ Blackjack.mk_card "6" "Spades"; Blackjack.mk_card "5" "Hearts" ]
+           [ Blackjack.mk_card "10" "Spades" ]) );
+    (* Test case: Player has a soft 18 (A, 7), dealer has 2 *)
+    ( "Double down soft 18 against dealer 2" >:: fun _ ->
+      assert_equal "dd"
+        (correct_action
+           [ Blackjack.mk_card "A" "Spades"; Blackjack.mk_card "7" "Hearts" ]
+           [ Blackjack.mk_card "2" "Spades" ]) );
+    (* Test case: Player has a hard 12, dealer has 4 *)
+    ( "Stand hard 12 against dealer 4" >:: fun _ ->
+      assert_equal "stand"
+        (correct_action
+           [ Blackjack.mk_card "8" "Spades"; Blackjack.mk_card "4" "Hearts" ]
+           [ Blackjack.mk_card "4" "Spades" ]) );
+    (* Test case: Player has a hard 12, dealer has 2 *)
+    ( "Hit hard 12 against dealer 2" >:: fun _ ->
+      assert_equal "hit"
+        (correct_action
+           [ Blackjack.mk_card "8" "Spades"; Blackjack.mk_card "4" "Hearts" ]
+           [ Blackjack.mk_card "2" "Spades" ]) );
+    (* Test case: Player has a soft 19 (A, 8), dealer has 6 *)
+    ( "Stand soft 19 against dealer 6" >:: fun _ ->
+      assert_equal "dd"
+        (correct_action
+           [ Blackjack.mk_card "A" "Spades"; Blackjack.mk_card "8" "Hearts" ]
+           [ Blackjack.mk_card "6" "Spades" ]) );
+    (* Test case: Player has a soft 19 (A, 8), dealer has 9 *)
+    ( "Stand soft 19 against dealer 9" >:: fun _ ->
+      assert_equal "stand"
+        (correct_action
+           [ Blackjack.mk_card "A" "Spades"; Blackjack.mk_card "8" "Hearts" ]
+           [ Blackjack.mk_card "9" "Spades" ]) );
+    (* Test case: Player has a soft 17 (A, 6), dealer has 3 *)
+    ( "Double down soft 17 against dealer 3" >:: fun _ ->
+      assert_equal "dd"
+        (correct_action
+           [ Blackjack.mk_card "A" "Spades"; Blackjack.mk_card "6" "Hearts" ]
+           [ Blackjack.mk_card "3" "Spades" ]) );
+    (* Test case: Player has 10, dealer has 9 *)
+    ( "Double down 10 against dealer 9" >:: fun _ ->
+      assert_equal "dd"
+        (correct_action
+           [ Blackjack.mk_card "6" "Spades"; Blackjack.mk_card "4" "Hearts" ]
+           [ Blackjack.mk_card "9" "Spades" ]) );
+    (* Test case: Player has 10, dealer has A *)
+    ( "Hit 10 against dealer Ace" >:: fun _ ->
+      assert_equal "hit"
+        (correct_action
+           [ Blackjack.mk_card "6" "Spades"; Blackjack.mk_card "4" "Hearts" ]
+           [ Blackjack.mk_card "A" "Spades" ]) );
+    (* Test case: Player has 17, dealer has 7 *)
+    ( "Stand 17 against dealer 7" >:: fun _ ->
+      assert_equal "stand"
+        (correct_action
+           [ Blackjack.mk_card "10" "Spades"; Blackjack.mk_card "7" "Hearts" ]
+           [ Blackjack.mk_card "7" "Spades" ]) );
+    (* Test case: Player has 20, dealer has 10 *)
+    ( "Stand 20 against dealer 10" >:: fun _ ->
+      assert_equal "stand"
+        (correct_action
+           [ Blackjack.mk_card "10" "Spades"; Blackjack.mk_card "Q" "Hearts" ]
+           [ Blackjack.mk_card "10" "Spades" ]) );
+    (* Test case: Player has 18, dealer has 9 *)
+    ( "Stand 18 against dealer 9" >:: fun _ ->
+      assert_equal "stand"
+        (correct_action
+           [ Blackjack.mk_card "10" "Spades"; Blackjack.mk_card "8" "Hearts" ]
+           [ Blackjack.mk_card "9" "Spades" ]) );
+    (* Test case: Player has a pair of 9s, dealer has a 7 *)
+    ( "Stand pair of 9s against dealer 7" >:: fun _ ->
+      assert_equal "stand"
+        (correct_action
+           [ Blackjack.mk_card "9" "Spades"; Blackjack.mk_card "9" "Hearts" ]
+           [ Blackjack.mk_card "7" "Spades" ]) );
+    (* Test case: Player has a pair of 6s, dealer has a 2 *)
+    ( "Split pair of 6s against dealer 2" >:: fun _ ->
+      assert_equal "split"
+        (correct_action
+           [ Blackjack.mk_card "6" "Spades"; Blackjack.mk_card "6" "Hearts" ]
+           [ Blackjack.mk_card "2" "Spades" ]) );
+    (* Test case: Player has a pair of 3s, dealer has a 3 *)
+    ( "Split pair of 3s against dealer 3" >:: fun _ ->
+      assert_equal "split"
+        (correct_action
+           [ Blackjack.mk_card "3" "Spades"; Blackjack.mk_card "3" "Hearts" ]
+           [ Blackjack.mk_card "3" "Spades" ]) );
+    (* Test case: Player has a pair of 2s, dealer has a 8 *)
+    ( "Hit pair of 2s against dealer 8" >:: fun _ ->
+      assert_equal "hit"
+        (correct_action
+           [ Blackjack.mk_card "2" "Spades"; Blackjack.mk_card "2" "Hearts" ]
+           [ Blackjack.mk_card "8" "Spades" ]) );
   ]
 
 let test_suite = "Run tests" >::: tests
