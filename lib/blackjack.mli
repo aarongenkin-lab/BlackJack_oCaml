@@ -35,3 +35,9 @@ val cmp : card -> card -> int
 
 val correct_action : card list -> card list -> string
 (**[correct_action p d] returns what the BlackJack perfect strategy action is when dealers hand is [d] and player hand is [p]*)
+
+val accuracy : string -> string -> int
+(**[accuracy player_action perfect_action] returns 1 if the player acted correctly [player_action]=[perfect_action] adjusting for variations of the same input*)
+
+val accuracy_pct : int -> int -> string
+(**[accuracy_pct correct total] returns the percentage [correct]/[total] as a string, and zero if total = 0*)

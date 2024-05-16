@@ -36,13 +36,19 @@ let starting_chips = try int_of_string Sys.argv.(2) with _ -> 100
 let chips = ref starting_chips
 let bet = ref 0
 let count = ref 0
+let right_actions = ref 0
+let total_actions = ref 0
+let correct_move = ref ""
+let current_turn_acc = ref 0
+let current_acc_pct = ref ""
 
 let print_hand lchand =
   if Blackjack.eval !lchand = 0 then ()
   else (
     print_endline "Your hand:";
     List.iter print_endline (List.map Blackjack.to_string !lchand);
-    print_endline ("Hand value: " ^ string_of_int (Blackjack.eval !lchand)))
+    print_endline ("Hand value: " ^ string_of_int (Blackjack.eval !lchand));
+    )
 
 let print_dhand_hole () =
   print_endline "Dealer's hand:";
@@ -118,12 +124,17 @@ let close_round lchand =
     dealerAI ();
     (if Blackjack.eval !dhand > 21 then (
        print_endline "Dealer BUST";
+       print_endline ("According to BJ Perfect Strategy, the correct move was to " ^ !correct_move);
+       print_endline ("Your Current Overall Accuracy is " ^ !current_acc_pct);
+    
        chips := !chips + (!bet * 2 * !m))
      else
        let mult = Blackjack.showdown !lchand !dhand in
        if mult = 2 then print_endline "Player win"
        else if mult = 1 then print_endline "Push"
        else print_endline "Dealer win";
+       print_endline ("According to BJ Perfect Strategy, the correct move was to " ^ !correct_move);
+       print_endline ("Your Current Overall Accuracy is " ^ !current_acc_pct);
        chips := !chips + (!bet * mult * !m));
     print_newline ();
     update_count !lchand;
@@ -156,8 +167,15 @@ let rec bjloop lchand =
     else
       (*Input checks*)
       let s = read_line () in
+      total_actions := !total_actions + 1;
+      correct_move := Blackjack.correct_action !lchand !dhand;
+      print_endline !correct_move;
+      current_turn_acc := Blackjack.accuracy s !correct_move;
+      right_actions := !right_actions + !current_turn_acc;
+      current_acc_pct := Blackjack.accuracy_pct !right_actions !total_actions;
       if s = "count" || s = "c" then 
         print_endline ("Current count: " ^ (string_of_int !count));
+        total_actions := !total_actions - 1;
       if s = "hit" || s = "h" then
         (*I should've written this with pattern matching but I didn't thin far
           ahead enough*)
@@ -217,6 +235,7 @@ let rec bjloop lchand =
           print_endline "\n...Shuffling...";
           Blackjack.shuffle deck discard);
         (*Print statements*)
+
         print_newline ();
         bjloop lchand))
 

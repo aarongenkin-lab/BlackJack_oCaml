@@ -24,6 +24,9 @@ module type Deck = sig
 
   val correct_action : card list -> card list -> string
   (**[correct_action p d] returns what the BlackJack perfect strategy action is when dealers hand is [d] and player hand is [p]*)
+
+  val accuracy : string -> string -> int
+  (**[accuracy player_action perfect_action] returns 1 if the player acted correctly [player_action]=[perfect_action] adjusting for variations of the same input*)
 end
 
 module BJDeck : Deck = struct
@@ -184,8 +187,8 @@ module BJDeck : Deck = struct
     | 19 -> "stand"
     | 20 -> "stand"
     | 21 -> "stand"
-    | 16 -> if dv < 7 then "stand" else if dv > 8 then "surrender" else "hit"
-    | 15 -> if dv < 7 then "stand" else if dv = 10 then "surrender" else "hit"
+    | 16 -> if dv < 7 then "stand" else if dv > 8 then "hit" else "surrender"
+    | 15 -> if dv < 7 then "stand" else if dv = 10 then "hit" else "surrender"
     | 14 -> if dv < 7 then "stand" else "hit"
     | 13 -> if dv < 7 then "stand" else "hit"
     | 12 -> if dv = 4 || dv = 5 || dv = 6 then "stand" else "hit"
@@ -239,6 +242,18 @@ module BJDeck : Deck = struct
     match output with
     | "dd" -> if List.length p <> 2 then "hit" else "dd"
     | _ -> output
+  
+  let accuracy player_action perfect_action = 
+    let adjust = match player_action with
+      | "double down" -> "dd"
+      | "h" -> "hit"
+      | "ff" -> "surrender"
+      | "s" -> "stand"
+      | "st" -> "split"
+      | _ -> player_action in
+    if adjust = perfect_action then 1
+    else 0
+
 end
 
 type card = BJDeck.card
@@ -286,4 +301,12 @@ let to_string c = BJDeck.to_string c
 let cmp c1 c2 = BJDeck.cmp c1 c2
 
 let correct_action = BJDeck.correct_action
-(*TODO: Card counting*)
+
+let accuracy = BJDeck.accuracy
+
+let accuracy_pct correct total = 
+  if total = 0 then "0"
+  else 
+    let frac = (float_of_int correct) /. (float_of_int total) in
+    let pct = frac *. 100. in
+    "Your Overall Accuracy is " ^ (string_of_float pct)
