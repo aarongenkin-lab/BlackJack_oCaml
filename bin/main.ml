@@ -2,6 +2,43 @@
 
 open Final_proj
 
+let print_help () =
+  print_endline "Welcome to Blackjack!";
+  print_endline "Rules and Commands:";
+  print_endline
+    "1. The goal is to get a hand value as close to 21 as possible without \
+     exceeding it.";
+  print_endline
+    "2. Face cards (J, Q, K) are worth 10 points, Aces can be worth 1 or 11 \
+     points, and other cards are worth their face value.";
+  print_endline "3. You can enter the following commands during your turn:";
+  print_endline "   - 'hit' or 'h': Draw a card";
+  print_endline "   - 'stand' or 's': End your turn";
+  print_endline
+    "   - 'surrender' or 'ff': Forfeit the round and lose half your bet";
+  print_endline
+    "   - 'double down' or 'dd': Double your bet, draw one card, and end your \
+     turn (only allowed with initial two cards)";
+  print_endline
+    "   - 'split' or 'st': Split your hand into two hands if you have two \
+     cards of the same rank (requires doubling your bet)";
+  print_endline "   - 'count' or 'c': Display the current card count";
+  print_endline "4. The dealer must hit until their hand value is at least 17.";
+  print_endline "5. If your hand value exceeds 21, you bust and lose the round.";
+  print_endline "6. If the dealer busts, you win the round.";
+  print_endline
+    "7. A Blackjack is a hand value of 21 with exactly two cards (an Ace and a \
+     10-point card).";
+  print_endline
+    "8. Winning a round pays 2:1, a tie (push) returns your bet, and losing a \
+     round forfeits your bet.";
+  print_endline "9. Enter your bet at the beginning of each round.";
+  print_endline "10. The game ends when you run out of chips.";
+  print_endline "\nEnjoy the game and good luck!\n"
+
+(* Helper message printed at the beginning *)
+let () = print_help ()
+
 (*This is probably the worst OCaml code I have ever written It works but
   modifying it will be hell It was mostly caused by a lack of thought and
   foresight early on which led to an over-reliance on imperative features and
